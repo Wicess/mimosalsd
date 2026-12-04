@@ -528,20 +528,20 @@ model Order {
   postalCode   String
 
   // All money in integer cents.
-  subtotalCents Int
-  shippingCents Int @default(0)
+  subtotalCents           Int
+  shippingCents           Int     @default(0)
   /// Bitcoin discount in cents, frozen at order time so a rate change cannot rewrite it.
-  paymentDiscountCents Int @default(0)
+  paymentDiscountCents    Int     @default(0)
   /// Coupon discount in cents, frozen at order time like the payment discount.
-  discountCents Int @default(0)
+  discountCents           Int     @default(0)
   /// The code that produced `discountCents`, in canonical upper case. A discount
   /// with no record of what granted it cannot be reconciled against a campaign.
-  couponCode    String?
+  couponCode              String?
   /// Welcome discounts (0018): a subscriber's first order, and a first order from someone
   /// with the app. Stored like every other money figure, never re-derived.
-  subscriberDiscountCents Int @default(0)
-  appDiscountCents        Int @default(0)
-  totalCents    Int
+  subscriberDiscountCents Int     @default(0)
+  appDiscountCents        Int     @default(0)
+  totalCents              Int
 
   freeShippingApplied Boolean @default(false)
 
@@ -725,7 +725,7 @@ model PaymentIntentRequest {
   /// An ARRAY, not one key. A buyer legitimately sends more than one image: the bank
   /// confirmation now and the app receipt ten minutes later, or a payment split
   /// across two transfers. A single column silently loses the first one.
-  receiptKeys String[] @default([])
+  receiptKeys String[]  @default([])
   /// DEPRECATED — superseded by `receiptKeys`. Kept because the deployed build still
   /// selects it: dropping it in the same step as its replacement took production's
   /// order pages down with P2022. Remove in a later migration, once main no longer
@@ -733,10 +733,10 @@ model PaymentIntentRequest {
   receiptKey  String?
   /// The buyer's own reference — a Cash App note, a transaction id, a BTC txid.
   /// Free text because every one of these rails names its receipt differently.
-  txRef      String?
-  claimedAt  DateTime?
-  verifiedAt DateTime?
-  verifiedBy String?
+  txRef       String?
+  claimedAt   DateTime?
+  verifiedAt  DateTime?
+  verifiedBy  String?
 
   expiresAt DateTime
 
@@ -1009,7 +1009,7 @@ model SupportMessage {
 
   fromCustomer Boolean
   authorName   String?
-  body         String   @db.Text
+  body         String  @db.Text
 
   /// A message written by the system rather than a person — the first-contact
   /// welcome, "an order was placed". Rendered centred and unattributed.
@@ -1124,6 +1124,33 @@ model PushBroadcast {
 /// The site's VAPID key pair, which signs every push. Created once, on first use,
 /// and never shown anywhere: replacing it would silently cut off every existing
 /// subscriber, so it lives in its own table rather than in the admin's Settings.
+/// A saved push notification about a product, sent to everyone with one tap, as
+/// often as the operator likes (WHAM's announcements). Each send is also written
+/// to PushBroadcast, so the history table stays the complete record of what went out.
+model PushAnnouncement {
+  id             String    @id @default(cuid())
+  title          String
+  body           String
+  /// Where tapping opens: a path on this site, usually the product page.
+  url            String
+  /// The product it announces, when it announces one.
+  productSlug    String?
+  /// Public https image shown large in the notification (Android, desktop Chrome).
+  imageUrl       String?
+  timesSent      Int       @default(0)
+  lastSentAt     DateTime?
+  /// The most recent send's tally.
+  lastRecipients Int       @default(0)
+  lastDelivered  Int       @default(0)
+  /// Taps on any send of this announcement, reported by the service worker.
+  clickCount     Int       @default(0)
+  createdBy      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([createdAt])
+}
+
 model PushKey {
   id         String   @id
   publicKey  String
@@ -1224,7 +1251,6 @@ model Visitor {
   /// Looks automated — hidden from the admin by default, never deleted.
   isLikelyBot  Boolean @default(false)
 
-
   @@index([lastSeen])
   @@index([stateCode])
   @@index([isLikelyBot, lastSeen])
@@ -1257,11 +1283,11 @@ model DailyVisitStat {
 /// and the nightly filing turns a finished day into visitor rows and daily counts,
 /// then deletes the day's rows. Nothing else reads this table.
 model VisitEvent {
-  id String @id
+  id        String   @id
   /// The UTC day the view happened on — what the filing groups by.
-  day DateTime @db.Date
+  day       DateTime @db.Date
   /// The event exactly as recorded (see lib/visitors/page-view.ts).
-  payload Json
+  payload   Json
   createdAt DateTime @default(now())
 
   @@index([day])
@@ -1313,23 +1339,23 @@ model CartActivity {
   visitorId String?
 
   /// ADDED | UPDATED | REMOVED | CHECKOUT_STARTED | ORDER_PLACED | BLOCKED_BY_STATE
-  type        String
-  productSlug String?
-  productName String?
-  variantId   String?
-  variantName String?
+  type           String
+  productSlug    String?
+  productName    String?
+  variantId      String?
+  variantName    String?
   /// Added (ADDED) or set to (UPDATED).
-  quantity    Int     @default(0)
+  quantity       Int     @default(0)
   /// The cart right after this change: its subtotal and item count.
-  cartValueCents Int  @default(0)
-  cartItems      Int  @default(0)
+  cartValueCents Int     @default(0)
+  cartItems      Int     @default(0)
   /// The tracking link the visitor followed, from its cookie, when they had one.
-  linkSlug    String?
-  stateCode   String? @db.VarChar(2)
+  linkSlug       String?
+  stateCode      String? @db.VarChar(2)
   /// Why the cart refused, when type is BLOCKED_BY_STATE. This is a demand signal:
   /// it shows exactly where we are turning revenue away.
-  reason      String? @db.Text
-  valueCents  Int     @default(0)
+  reason         String? @db.Text
+  valueCents     Int     @default(0)
 
   createdAt DateTime @default(now())
 
@@ -1349,12 +1375,14 @@ model EmailCampaign {
   segment   String  @default("NEWSLETTER")
   stateCode String? @db.VarChar(2)
 
-  status          String @default("DRAFT") // DRAFT | SENDING | SENT | FAILED
-  recipients      Int    @default(0)
-  delivered       Int    @default(0)
-  failed          Int    @default(0)
+  status          String   @default("DRAFT") // DRAFT | SENDING | SENT | FAILED
+  recipients      Int      @default(0)
+  delivered       Int      @default(0)
+  failed          Int      @default(0)
   /// Lexicon matches found at review time. A blast is content like any other surface.
   complianceFlags Json?
+  /// Products shown as cards (photo, name, live price, button), up to two, as in WHAM.
+  productSlugs    String[] @default([])
 
   scheduledFor DateTime?
   sentAt       DateTime?
@@ -1520,16 +1548,16 @@ model ProductOverride {
   specs            Json?
 
   /// Retired: the price of the old weight ladder's base size. Not read since 0020.
-  basePriceCents Int?
+  basePriceCents  Int?
   /// The price of a full pound, in integer cents (0020). 1/4, 1/3 and 1/2 lb are
   /// derived from it, so this one number prices every size.
   poundPriceCents Int?
   /// Which size the PDP opens on.
-  defaultSizeKey String?
+  defaultSizeKey  String?
   /// { [sku]: cents } for products sold without a ladder, such as vapes.
-  variantPrices  Json?
+  variantPrices   Json?
   /// Array of { minQuantity, percentOff, label }. A PERCENTAGE, never a price.
-  priceTiers     Json?
+  priceTiers      Json?
 
   // ── Compliance flags. Null inherits; these change cart behaviour, not just labels.
   notForHumanConsumption Boolean?
@@ -1573,7 +1601,7 @@ model CategoryOverride {
   slug String @id
 
   /// One or two sentences under the page title.
-  intro String? @db.Text
+  intro  String? @db.Text
   /// The long-form paragraph, for categories still using the fallback band.
   detail String? @db.Text
 

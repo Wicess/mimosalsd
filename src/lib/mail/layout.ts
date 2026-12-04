@@ -97,6 +97,34 @@ export function emailButton(label: string, href: string): string {
 }
 
 /**
+ * A product card for marketing email (WHAM's blast layout): photo, name, price and
+ * a button to its page. Table-based and inline-styled, so Gmail and Outlook draw it.
+ */
+export function emailProductCard(card: {
+  readonly name: string
+  readonly url: string
+  readonly imageUrl?: string
+  readonly imageAlt: string
+  readonly priceText?: string
+  readonly ctaLabel?: string
+}): string {
+  const image = card.imageUrl
+    ? `<tr><td style="padding:0;"><a href="${escapeHtml(card.url)}" style="text-decoration:none;"><img src="${escapeHtml(card.imageUrl)}" alt="${escapeHtml(card.imageAlt)}" width="520" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:8px 8px 0 0;background:${SUNKEN};" /></a></td></tr>`
+    : ''
+  const price = card.priceText
+    ? `<p style="margin:0 0 14px;font:600 15px/1.4 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:${INK};">${escapeHtml(card.priceText)}</p>`
+    : ''
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 22px;border:1px solid ${RULE};border-radius:8px;background:${PAPER};">
+    ${image}
+    <tr><td style="padding:16px 18px 4px;">
+      <p style="margin:0 0 6px;font:600 18px/1.3 Georgia,'Times New Roman',serif;color:${INK};">${escapeHtml(card.name)}</p>
+      ${price}
+      ${emailButton(card.ctaLabel ?? 'Shop now', card.url)}
+    </td></tr>
+  </table>`
+}
+
+/**
  * Wrap body HTML in the branded shell.
  *
  * `preheader` is the grey line a client shows next to the subject in the inbox

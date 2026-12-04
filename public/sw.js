@@ -129,8 +129,14 @@ function notificationFor(payload) {
     // Buzz like a message arriving. Ignored where the platform decides for itself.
     vibrate: [180, 80, 180],
     timestamp: Date.now(),
-    data: { url: notificationTarget(data), tag: typeof data.tag === 'string' ? data.tag : undefined },
+    data: {
+      url: notificationTarget(data),
+      tag: typeof data.tag === 'string' ? data.tag : undefined,
+      aid: typeof data.aid === 'string' && /^[a-z0-9]{8,40}$/.test(data.aid) ? data.aid : undefined,
+    },
   }
+  // The product photo, large, where the platform draws one. https only.
+  if (typeof data.image === 'string' && data.image.startsWith('https://')) options.image = data.image
   if (typeof data.tag === 'string' && data.tag) {
     // Same tag: replace the earlier notification rather than stack another, and
     // still alert, so a second reply in a conversation is not silent.
@@ -168,8 +174,19 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const target = notificationTarget(event.notification.data)
+  const aid = event.notification.data && event.notification.data.aid
   event.waitUntil(
     (async () => {
+      // A tap on a saved announcement is counted, so the admin sees which ones work.
+      // Never blocks opening the page.
+      if (aid) {
+        fetch('/api/push/opened', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id: aid }),
+          keepalive: true,
+        }).catch(() => {})
+      }
       if (self.navigator && typeof self.navigator.clearAppBadge === 'function') {
         await self.navigator.clearAppBadge().catch(() => {})
       }

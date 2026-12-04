@@ -2,7 +2,8 @@ import { BRAND } from '@/lib/brand'
 import { scanText, type ScanResult } from '@/lib/compliance/lexicon'
 import type { ProductLine } from '@/lib/compliance/types'
 import { absoluteUrl } from '@/lib/seo/routes'
-import { emailButton, emailParagraph, emailShell } from './layout'
+import { formatCents } from '@/lib/utils'
+import { emailButton, emailParagraph, emailProductCard, emailShell } from './layout'
 import type { EmailMessage } from './mailer'
 
 /**
@@ -67,13 +68,22 @@ export interface CampaignForm {
   readonly name: string
   readonly subject: string
   readonly body: string
+  readonly productSlugs: string[]
 }
 
 export function readCampaignForm(
   formData: FormData,
 ): { ok: true; value: CampaignForm } | { ok: false; error: string } {
   const field = (key: string) => String(formData.get(key) ?? '').trim()
-  const value = { name: field('name'), subject: field('subject'), body: field('body') }
+  const productSlugs = [
+    ...new Set(
+      formData
+        .getAll('productSlugs')
+        .map((v) => String(v).trim())
+        .filter((v) => /^[a-z0-9-]{1,120}$/.test(v)),
+    ),
+  ].slice(0, 2)
+  const value = { name: field('name'), subject: field('subject'), body: field('body'), productSlugs }
   if (!value.name) return { ok: false, error: 'Give the blast a name, for your own list.' }
   if (!value.subject) return { ok: false, error: 'Write a subject line.' }
   if (!value.body) return { ok: false, error: 'Write the message.' }
@@ -134,6 +144,46 @@ export interface CampaignEmailInput {
   /** The business's contact address: replies go here, and it is the mailto opt-out. */
   readonly contactEmail: string
   readonly test?: boolean
+  /**
+   * Featured products, as cards after the first paragraph (WHAM's layout). Read from
+   * the live catalogue by the caller at send time, so a price is never stale.
+   */
+  readonly products?: readonly CampaignProduct[]
+}
+
+export interface CampaignProduct {
+  readonly name: string
+  readonly url: string
+  readonly imageUrl?: string
+  readonly imageAlt: string
+  readonly fromCents?: number
+  readonly priceVaries: boolean
+}
+
+/** At most this many product cards in one blast, as in WHAM (a product and a second one). */
+export const MAX_CAMPAIGN_PRODUCTS = 2
+
+function priceText(p: CampaignProduct): string | undefined {
+  if (p.fromCents === undefined) return undefined
+  return p.priceVaries ? `From ${formatCents(p.fromCents)}` : formatCents(p.fromCents)
+}
+
+/** The message, with the product cards placed after the first paragraph. */
+function renderBlocks(blocks: readonly Block[], products: readonly CampaignProduct[]): string {
+  const cards = products.slice(0, MAX_CAMPAIGN_PRODUCTS).map((p) =>
+    emailProductCard({ name: p.name, url: p.url, imageUrl: p.imageUrl, imageAlt: p.imageAlt, priceText: priceText(p) }),
+  )
+  const html: string[] = []
+  let placed = cards.length === 0
+  for (const b of blocks) {
+    html.push(b.kind === 'paragraph' ? emailParagraph(b.text) : emailButton(b.label, b.href))
+    if (!placed && b.kind === 'paragraph') {
+      html.push(...cards)
+      placed = true
+    }
+  }
+  if (!placed) html.push(...cards)
+  return html.join('\n')
 }
 
 export function campaignEmail(input: CampaignEmailInput): EmailMessage {
@@ -146,14 +196,16 @@ export function campaignEmail(input: CampaignEmailInput): EmailMessage {
   const html = emailShell({
     title: subject,
     preheader,
-    body: blocks
-      .map((b) => (b.kind === 'paragraph' ? emailParagraph(b.text) : emailButton(b.label, b.href)))
-      .join('\n'),
+    body: renderBlocks(blocks, input.products ?? []),
     marketing: { unsubscribeUrl: input.unsubscribe.page, postalAddress: address },
   })
 
+  const productText = (input.products ?? [])
+    .slice(0, MAX_CAMPAIGN_PRODUCTS)
+    .map((p) => [p.name, priceText(p), p.url].filter(Boolean).join(' · '))
   const text = [
     ...blocks.map((b) => (b.kind === 'paragraph' ? b.text : `${b.label}: ${b.href}`)),
+    ...productText,
     '—',
     `You are receiving this because you subscribed to ${BRAND.name} news. Unsubscribe at any time: ${input.unsubscribe.page}`,
     `${BRAND.legalName} · ${address}`,

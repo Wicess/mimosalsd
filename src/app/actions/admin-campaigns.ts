@@ -66,7 +66,7 @@ export async function updateCampaign(_prev: CrudState, formData: FormData): Prom
 
   const before = await db.emailCampaign.findUnique({
     where: { id },
-    select: { status: true, name: true, subject: true, body: true },
+    select: { status: true, name: true, subject: true, body: true, productSlugs: true },
   })
   if (!before) return fail('That blast no longer exists.')
   if (before.status !== 'DRAFT') {
@@ -85,7 +85,7 @@ export async function updateCampaign(_prev: CrudState, formData: FormData): Prom
     entityId: id,
     action: 'UPDATE',
     actor: guard.identity,
-    before: { name: before.name, subject: before.subject, body: before.body },
+    before: { name: before.name, subject: before.subject, body: before.body, productSlugs: before.productSlugs },
     after: form.value,
   })
   revalidatePath(`${LIST}/${id}`)

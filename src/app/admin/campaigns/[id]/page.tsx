@@ -6,6 +6,8 @@ import { CampaignEditor, SendShiftButton, SendTestButton } from '@/components/ad
 import { Badge } from '@/components/ui/badge'
 import { deleteCampaign, sendCampaignShift, sendCampaignTest, updateCampaign } from '@/app/actions/admin-campaigns'
 import { getAdminSession } from '@/lib/admin/auth'
+import { productCards } from '@/lib/catalog/product-card'
+import { listMergedProductsForAdmin } from '@/lib/catalog/merged'
 import { db } from '@/lib/db/client'
 import { campaignProgress, campaignTopic, mailConfigured, SHIFT_SIZE } from '@/lib/mail/blast'
 import { campaignEmail, scanCampaign, sendProblems } from '@/lib/mail/campaign'
@@ -34,7 +36,7 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
   const campaign = await db.emailCampaign.findUnique({ where: { id } })
   if (!campaign) notFound()
 
-  const [progress, session, contactEmail, postalAddress, failures] = await Promise.all([
+  const [progress, session, contactEmail, postalAddress, failures, products, catalog] = await Promise.all([
     campaignProgress(id),
     getAdminSession(),
     getCompanyEmail(),
@@ -45,7 +47,10 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
       orderBy: { createdAt: 'desc' },
       take: 20,
     }),
+    productCards(campaign.productSlugs),
+    listMergedProductsForAdmin(),
   ])
+  const productOptions = catalog.filter((p) => p.isActive).map((p) => ({ slug: p.slug, name: p.name }))
   const draft = campaign.status === 'DRAFT'
   const input = {
     subject: campaign.subject,
@@ -65,6 +70,7 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
     unsubscribe: { page: '#unsubscribe', oneClick: '#unsubscribe' },
     postalAddress,
     contactEmail,
+    products,
   })
 
   return (
@@ -146,7 +152,13 @@ async function Campaign({ params }: { params: Promise<{ id: string }> }) {
             <CampaignEditor
               action={updateCampaign}
               id={campaign.id}
-              initial={{ name: campaign.name, subject: campaign.subject, body: campaign.body }}
+              initial={{
+                name: campaign.name,
+                subject: campaign.subject,
+                body: campaign.body,
+                productSlugs: campaign.productSlugs,
+              }}
+              products={productOptions}
               submitLabel="Save changes"
             />
           </div>

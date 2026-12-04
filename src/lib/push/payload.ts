@@ -17,6 +17,13 @@ export interface PushMessage {
   readonly tag?: string
   /** Shown as the red count on the app icon where the platform supports it. */
   readonly badgeCount?: number
+  /**
+   * A large picture in the notification (Android, desktop Chrome; iPhone shows the
+   * app icon only). Must be an https URL: anything else is dropped.
+   */
+  readonly image?: string
+  /** A saved announcement's id, so the worker can report a tap on it. */
+  readonly announcementId?: string
 }
 
 export const TITLE_MAX = 80
@@ -53,6 +60,8 @@ export function buildPayload(message: PushMessage, siteOrigin: string): string {
   }
   if (message.tag) payload.tag = message.tag.slice(0, 64)
   if (typeof message.badgeCount === 'number' && message.badgeCount > 0) payload.badgeCount = Math.min(99, Math.floor(message.badgeCount))
+  if (message.image && /^https:\/\/[^\s]+$/.test(message.image) && message.image.length <= 500) payload.image = message.image
+  if (message.announcementId && /^[a-z0-9]{8,40}$/.test(message.announcementId)) payload.aid = message.announcementId
   return JSON.stringify(payload)
 }
 

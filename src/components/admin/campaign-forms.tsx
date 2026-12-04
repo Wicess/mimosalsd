@@ -21,17 +21,20 @@ function Feedback({ state }: { state: CrudState }) {
   return null
 }
 
-/** Name, subject and message. The same form creates a draft and edits one. */
+/** Name, subject, message and featured products. The same form creates a draft and edits one. */
 export function CampaignEditor({
   action,
   id,
   initial,
   submitLabel,
+  products = [],
 }: {
   action: (prev: CrudState, formData: FormData) => Promise<CrudState>
   id?: string
-  initial?: { name: string; subject: string; body: string }
+  initial?: { name: string; subject: string; body: string; productSlugs?: readonly string[] }
   submitLabel: string
+  /** Active products to feature, as cards with photo, name, live price and a button. */
+  products?: readonly { slug: string; name: string }[]
 }) {
   const [state, formAction, pending] = useActionState(action, INITIAL)
   return (
@@ -76,6 +79,32 @@ export function CampaignEditor({
           the FDA statement are added for you.
         </span>
       </label>
+      {products.length > 0 ? (
+        <fieldset className="space-y-3 rounded-md border border-border p-3">
+          <legend className="px-1 text-sm font-medium text-foreground">Featured products</legend>
+          {(['Product', 'Second product (optional)'] as const).map((label, i) => (
+            <label key={label} className="block text-sm">
+              <span className="text-foreground-muted">{label}</span>
+              <select
+                name="productSlugs"
+                defaultValue={initial?.productSlugs?.[i] ?? ''}
+                className={`${field} min-h-11`}
+              >
+                <option value="">— None —</option>
+                {products.map((p) => (
+                  <option key={p.slug} value={p.slug}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <span className="block text-xs leading-relaxed text-foreground-muted">
+            Each shows as a card after the first paragraph: its photo, name, current price and a Shop now
+            button. The price is read when the email is sent, so it is always the live one.
+          </span>
+        </fieldset>
+      ) : null}
       <Feedback state={state} />
       <Button type="submit" variant="primary" size="sm" loading={pending}>
         {submitLabel}

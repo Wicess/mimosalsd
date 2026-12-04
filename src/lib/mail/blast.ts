@@ -1,4 +1,5 @@
 import 'server-only'
+import { productCards } from '@/lib/catalog/product-card'
 import { db } from '@/lib/db/client'
 import { linkSecret, unsubscribeLinks } from '@/lib/newsletter/unsubscribe'
 import { getCompanyEmail } from '@/lib/site/company-email.server'
@@ -118,6 +119,7 @@ export async function sendShift(campaignId: string): Promise<ShiftOutcome> {
 
     const provider = getMailProvider()
     const contactEmail = await getCompanyEmail()
+    const products = await productCards(campaign.productSlugs)
     for (const recipient of recipients) {
       const message = campaignEmail({
         to: recipient.email,
@@ -126,6 +128,7 @@ export async function sendShift(campaignId: string): Promise<ShiftOutcome> {
         unsubscribe: unsubscribeLinks(recipient.id, secret),
         postalAddress,
         contactEmail,
+        products,
       })
       // Claimed first, so a crash after the send cannot lead to a second one.
       const log = await db.notificationLog.create({
@@ -195,6 +198,7 @@ export async function sendTest(
     unsubscribe: unsubscribeLinks('test', secret),
     postalAddress,
     contactEmail: await getCompanyEmail(),
+    products: await productCards(campaign.productSlugs),
     test: true,
   })
   try {

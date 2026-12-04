@@ -51,6 +51,22 @@ describe('isAllowedPushEndpoint', () => {
     }
   })
 
+  it('carries an https product photo and a saved announcement id', () => {
+    const json = JSON.parse(
+      buildPayload({ title: 'In stock', body: 'b', url: '/product/x', image: 'https://cdn.test/media/a.jpg', announcementId: 'cabc123def456' }, SITE),
+    )
+    expect(json.image).toBe('https://cdn.test/media/a.jpg')
+    expect(json.aid).toBe('cabc123def456')
+  })
+
+  it('drops a non-https photo and a malformed announcement id', () => {
+    const json = JSON.parse(
+      buildPayload({ title: 'T', body: 'b', url: '/', image: 'javascript:alert(1)', announcementId: '../x' }, SITE),
+    )
+    expect(json.image).toBeUndefined()
+    expect(json.aid).toBeUndefined()
+  })
+
   /* The server POSTs to whatever a subscription names; it must not be pointable at anything else. */
   it('refuses anything else the server could be made to call', () => {
     for (const endpoint of [

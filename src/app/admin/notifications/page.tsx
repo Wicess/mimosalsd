@@ -1,6 +1,9 @@
 import { db } from '@/lib/db/client'
 import { AdminPage, Cell, DataTable, EmptyState, Row, StatCard } from '@/components/admin/shell'
 import { PushComposer } from '@/components/admin/push-composer'
+import { PushAnnouncements, type AnnouncementRow } from '@/components/admin/push-announcements'
+import { listMergedProductsForAdmin } from '@/lib/catalog/merged'
+import { productCard } from '@/lib/catalog/product-card'
 
 export const metadata = { title: 'Push notifications' }
 
@@ -23,6 +26,32 @@ async function Notifications() {
     db.pushSubscription.count({ where: { installed: true } }),
     db.pushBroadcast.findMany({ orderBy: { createdAt: 'desc' }, take: 30 }),
   ])
+  const [saved, catalog] = await Promise.all([
+    db.pushAnnouncement.findMany({ orderBy: { createdAt: 'desc' } }),
+    listMergedProductsForAdmin(),
+  ])
+  const announcements: AnnouncementRow[] = await Promise.all(
+    saved.map(async (a) => {
+      const card = a.productSlug ? await productCard(a.productSlug) : undefined
+      return {
+        id: a.id,
+        title: a.title,
+        body: a.body,
+        productName: card?.name ?? a.productSlug,
+        productPath: card?.path ?? null,
+        imageUrl: card?.imageUrl ?? a.imageUrl,
+        sendable: a.productSlug ? Boolean(card?.isActive) : true,
+        timesSent: a.timesSent,
+        lastSentLabel: a.lastSentAt ? when(a.lastSentAt) : null,
+        lastRecipients: a.lastRecipients,
+        lastDelivered: a.lastDelivered,
+        clickCount: a.clickCount,
+      }
+    }),
+  )
+  const products = catalog
+    .filter((p) => p.isActive)
+    .map((p) => ({ slug: p.slug, name: p.name, shortDescription: p.shortDescription }))
 
   return (
     <>
@@ -34,6 +63,15 @@ async function Notifications() {
       </div>
 
       <section className="mt-6">
+        <h2 className="font-display text-xl text-foreground">Product announcements</h2>
+        <p className="mt-1 mb-3 text-sm text-foreground-muted">
+          Saved notifications about a product, with its photo. Send one to everyone whenever you like, as often as you like.
+        </p>
+        <PushAnnouncements announcements={announcements} products={products} subscribers={total} />
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-3 font-display text-xl text-foreground">Write a one-off notification</h2>
         <PushComposer subscribers={total} />
       </section>
 

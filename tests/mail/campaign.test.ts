@@ -40,7 +40,7 @@ describe('readCampaignForm', () => {
   it('requires a name, subject and message, within limits', () => {
     expect(readCampaignForm(form({ name: 'Fall', subject: 'New', body: 'Hi.' }))).toEqual({
       ok: true,
-      value: { name: 'Fall', subject: 'New', body: 'Hi.' },
+      value: { name: 'Fall', subject: 'New', body: 'Hi.', productSlugs: [] },
     })
     expect(readCampaignForm(form({ subject: 'New', body: 'Hi.' })).ok).toBe(false)
     expect(readCampaignForm(form({ name: 'Fall', subject: 'x'.repeat(151), body: 'Hi.' })).ok).toBe(false)
@@ -83,6 +83,29 @@ describe('campaignEmail', () => {
     unsubscribe: LINKS,
     postalAddress: '1 Main St, Austin, TX 78701',
     contactEmail: 'hello@shop.test',
+  })
+
+  it('shows featured products as cards after the first paragraph, in both versions', () => {
+    const withCards = campaignEmail({
+      to: 'a@x.com',
+      subject: 'Restock',
+      body: 'Intro paragraph.\n\nSecond paragraph.',
+      unsubscribe: LINKS,
+      postalAddress: '1 Main St, Austin, TX 78701',
+      contactEmail: 'hello@shop.test',
+      products: [
+        { name: 'Pumpkin HillBilly', url: 'https://shop.test/product/p', imageUrl: 'https://cdn.test/p.jpg', imageAlt: 'Pumpkin', fromCents: 37500, priceVaries: true },
+        { name: 'Ghost 2G', url: 'https://shop.test/product/g', imageAlt: 'Ghost', fromCents: 1400, priceVaries: false },
+        { name: 'Third', url: 'https://shop.test/product/t', imageAlt: 'T', priceVaries: false },
+      ],
+    })
+    const html = withCards.html ?? ''
+    expect(html.indexOf('Intro paragraph.')).toBeLessThan(html.indexOf('Pumpkin HillBilly'))
+    expect(html.indexOf('Pumpkin HillBilly')).toBeLessThan(html.indexOf('Second paragraph.'))
+    expect(html).toContain('From $375')
+    expect(html).toContain('https://cdn.test/p.jpg')
+    expect(html).not.toContain('Third')
+    expect(withCards.text).toContain('Ghost 2G · $14 · https://shop.test/product/g')
   })
 
   it('carries one-click unsubscribe headers for mail clients', () => {

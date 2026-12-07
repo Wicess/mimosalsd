@@ -53,6 +53,7 @@ function envPool(): PaymentHandle[] {
     ...fromEnv('CASHAPP', 'PAYMENT_HANDLES_CASHAPP'),
     ...fromEnv('CHIME', 'PAYMENT_HANDLES_CHIME'),
     ...fromEnv('APPLE_CASH', 'PAYMENT_HANDLES_APPLE_CASH'),
+    ...fromEnv('ZELLE', 'PAYMENT_HANDLES_ZELLE'),
   ]
 }
 

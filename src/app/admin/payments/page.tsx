@@ -53,7 +53,7 @@ async function Payments() {
         <Select
           label="Method"
           name="method"
-          options={[['CASHAPP', 'Cash App'], ['CHIME', 'Chime'], ['APPLE_CASH', 'Apple Cash']]}
+          options={[['CASHAPP', 'Cash App'], ['CHIME', 'Chime'], ['APPLE_CASH', 'Apple Cash'], ['ZELLE', 'Zelle']]}
         />
         <Field label="Handle" name="handle" required placeholder="$acmebotanicals" />
         <Field label="Label" name="label" placeholder="Primary account" />
@@ -103,7 +103,7 @@ export default function AdminPaymentsPage() {
   return (
     <AdminPage
       title="Payment handles"
-      description="The Cash App, Chime and Apple Cash handles you have sent to customers, entered per order. Apple Cash — not Apple Pay: real Apple Pay needs a card processor we deliberately do not have, which is what keeps PCI scope at zero."
+      description="The Cash App, Chime, Apple Cash and Zelle handles you have sent to customers, entered per order. Apple Cash — not Apple Pay: real Apple Pay needs a card processor we deliberately do not have, which is what keeps PCI scope at zero."
     >
       <Payments />
     </AdminPage>

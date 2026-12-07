@@ -9,6 +9,7 @@ import {
   normalizeAppleCashRecipient,
   normalizeCashtag,
   normalizeChimeSign,
+  normalizeZelleRecipient,
 } from '@/lib/payments/instructions'
 import { cn } from '@/lib/utils'
 
@@ -21,6 +22,7 @@ const PAY_TO_LABEL: Record<PaymentMethod, { label: string; placeholder: string; 
   CASHAPP: { label: '$Cashtag', placeholder: '$YourCashtag', hint: 'The Cash App account the customer pays.' },
   CHIME: { label: '$ChimeSign', placeholder: '$YourChimeSign', hint: 'The Chime account the customer pays with Pay Anyone.' },
   APPLE_CASH: { label: 'Apple Cash phone number or email', placeholder: '(512) 555-0134', hint: 'The number or Apple Account email that receives Apple Cash.' },
+  ZELLE: { label: 'Zelle email or phone number', placeholder: 'sales@example.com or (512) 555-0134', hint: 'The email or US mobile number registered with Zelle. Put the name Zelle shows in "Name on the account" so customers can check it.' },
   BITCOIN: { label: 'Bitcoin address', placeholder: 'bc1q…', hint: 'Paste it from your wallet. The checksum is verified before anything is sent.' },
 }
 
@@ -74,7 +76,7 @@ export function PaymentDetailsForm({
     const raw = payTo.trim()
     if (!raw || method === 'BITCOIN') return { value: raw, error: null as string | null }
     const result =
-      method === 'CASHAPP' ? normalizeCashtag(raw) : method === 'CHIME' ? normalizeChimeSign(raw) : normalizeAppleCashRecipient(raw)
+      method === 'CASHAPP' ? normalizeCashtag(raw) : method === 'CHIME' ? normalizeChimeSign(raw) : method === 'ZELLE' ? normalizeZelleRecipient(raw) : normalizeAppleCashRecipient(raw)
     return result.ok ? { value: result.value, error: null } : { value: raw, error: result.error }
   }, [payTo, method])
 
@@ -148,8 +150,8 @@ export function PaymentDetailsForm({
 
       <fieldset>
         <legend className="text-sm font-medium text-foreground">Payment method</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
-          {(['CASHAPP', 'CHIME', 'APPLE_CASH', 'BITCOIN'] as const).map((m) => {
+        <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-5">
+          {(['CASHAPP', 'CHIME', 'APPLE_CASH', 'ZELLE', 'BITCOIN'] as const).map((m) => {
             // Switching to or from Bitcoin would change the discounted total.
             const disabled = (m === 'BITCOIN') !== bitcoinOrder
             return (
@@ -187,7 +189,7 @@ export function PaymentDetailsForm({
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          inputMode={method === 'APPLE_CASH' ? 'email' : 'text'}
+          inputMode={method === 'APPLE_CASH' || method === 'ZELLE' ? 'email' : 'text'}
           aria-invalid={state.field === 'payTo' || undefined}
           className={cn(FIELD, method === 'BITCOIN' && 'font-mono text-sm', state.field === 'payTo' ? 'border-danger-fg' : 'border-border-strong')}
         />

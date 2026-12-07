@@ -15,7 +15,7 @@ import { reportError } from '@/lib/observability/report-error'
  *
  *  ── This does not move money ───────────────────────────────────────────────
  *  There is no payment processor here, deliberately: the customer paid off-site
- *  through Cash App, Chime, Apple Cash or Bitcoin, and an operator sends it back
+ *  through Cash App, Chime, Apple Cash, Zelle or Bitcoin, and an operator sends it back
  *  the same way. So this action writes down something that has ALREADY happened.
  *  Every word the operator sees says so, because a button labelled "Refund" on a
  *  system that cannot refund is how somebody clicks it and walks away believing a
@@ -53,7 +53,7 @@ const schema = z.object({
     .trim()
     .min(10, 'Say why this was refunded — at least 10 characters.')
     .max(500),
-  method: z.enum(['CASHAPP', 'CHIME', 'APPLE_CASH', 'BITCOIN']).optional(),
+  method: z.enum(['CASHAPP', 'CHIME', 'APPLE_CASH', 'ZELLE', 'BITCOIN']).optional(),
   reference: z.string().trim().max(200).optional(),
 })
 

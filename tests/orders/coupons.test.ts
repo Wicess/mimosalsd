@@ -264,7 +264,7 @@ describe('orderTotals — the one formula', () => {
   it('reproduces the pre-coupon total exactly when no coupon is applied', () => {
     for (const subtotal of [1, 99, 3333, 9999, 10_000, 12_345, 250_000]) {
       for (const shipping of [0, 895, 1500]) {
-        for (const method of ['CASHAPP', 'CHIME', 'APPLE_CASH', 'BITCOIN'] as const) {
+        for (const method of ['CASHAPP', 'CHIME', 'APPLE_CASH', 'ZELLE', 'BITCOIN'] as const) {
           const legacy = subtotal + shipping - paymentDiscountCents(subtotal, method)
           const now = orderTotals({
             subtotalCents: subtotal,

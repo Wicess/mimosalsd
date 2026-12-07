@@ -448,11 +448,10 @@ export function CheckoutForm({
         </p>
 
         {/*
-          Two across on a phone, so each mark has room to be read at a glance; four
-          across from a tablet up. A radio dot in the corner says "pick one" the way
+          Two across on a phone, so each mark has room to be read at a glance; five across from a tablet up. A radio dot in the corner says "pick one" the way
           every payment form does, and fills when chosen.
         */}
-        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-2.5">
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-5 md:gap-2.5">
           {PAYMENT_METHODS.map((m) => {
             const active = m === method
             const off = discountPercent(m)
@@ -460,7 +459,7 @@ export function CheckoutForm({
               <label
                 key={m}
                 className={[
-                  'relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-lg border px-3 pt-6 pb-3.5 text-center md:min-h-22',
+                  'relative flex min-h-24 cursor-pointer max-md:last:col-span-2 flex-col items-center justify-center gap-2.5 rounded-lg border px-3 pt-6 pb-3.5 text-center md:min-h-22',
                   'transition-[color,background-color,border-color,box-shadow] duration-[160ms] ease-[var(--ease-standard)]',
                   'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring',
                   active

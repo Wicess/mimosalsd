@@ -8,6 +8,7 @@ import {
   normalizeBtcAmount,
   normalizeCashtag,
   normalizeChimeSign,
+  normalizeZelleRecipient,
   type IssuedPaymentDetails,
 } from '@/lib/payments/instructions'
 
@@ -17,6 +18,7 @@ const detailsFor: Record<string, IssuedPaymentDetails> = {
   CASHAPP: { ...base, method: 'CASHAPP', payTo: '$MIMOSALSD', payToName: 'MIMOSALSD LLC' },
   CHIME: { ...base, method: 'CHIME', payTo: '$MIMOSALSD' },
   APPLE_CASH: { ...base, method: 'APPLE_CASH', payTo: '(512) 555-0134' },
+  ZELLE: { ...base, method: 'ZELLE', payTo: 'pay@example.com', payToName: 'EXAMPLE LLC' },
   BITCOIN: {
     ...base,
     method: 'BITCOIN',
@@ -84,6 +86,21 @@ describe('what the owner types', () => {
     expect(normalizeCashtag('$12345').ok).toBe(false) // needs a letter
     expect(normalizeCashtag('$mimosa lsd').ok).toBe(false)
     expect(normalizeCashtag('$' + 'a'.repeat(21)).ok).toBe(false)
+  })
+
+  it('Zelle: puts the Order ID in the memo, names the recipient to check, and warns it cannot be cancelled', () => {
+    const ins = buildPaymentInstructions(detailsFor.ZELLE!)
+    expect(ins.headline).toBe('Pay $123.45 with Zelle')
+    expect(ins.steps.join(' ')).toMatch(/memo: 202609-K7Q4M9/)
+    expect(ins.steps.join(' ')).toMatch(/EXAMPLE LLC/)
+    expect(ins.warnings.join(' ')).toMatch(/cannot be cancelled/)
+    expect(ins.summary.find((r) => r.label === 'Send to')?.value).toBe('pay@example.com (EXAMPLE LLC)')
+  })
+
+  it('normalises Zelle recipients: an email, or a US mobile number', () => {
+    expect(normalizeZelleRecipient(' Pay@Example.com ')).toEqual({ ok: true, value: 'pay@example.com' })
+    expect(normalizeZelleRecipient('512 555 0134')).toEqual({ ok: true, value: '(512) 555-0134' })
+    expect(normalizeZelleRecipient('12345').ok).toBe(false)
   })
 
   it('normalises $ChimeSigns', () => {

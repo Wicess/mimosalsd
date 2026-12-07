@@ -9,7 +9,7 @@
  *
  *  ── What a refund is in THIS system ────────────────────────────────────────
  *  Not an API call. There is no payment processor here on purpose — the customer
- *  paid off-site through Cash App, Chime, Apple Cash or Bitcoin, and an operator
+ *  paid off-site through Cash App, Chime, Apple Cash, Zelle or Bitcoin, and an operator
  *  sends the money back the same way. So these functions do not authorise anything;
  *  they decide whether a RECORD an operator is about to write is arithmetically
  *  possible, and refuse it when it is not.

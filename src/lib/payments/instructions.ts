@@ -173,6 +173,34 @@ export function buildPaymentInstructions(d: IssuedPaymentDetails): PaymentInstru
         safety,
       }
 
+    case 'ZELLE':
+      return {
+        method: d.method,
+        methodLabel: label,
+        headline: `Pay ${amount} with Zelle`,
+        requirement: 'Zelle is sent from your own US bank account, in your bank\'s app or website. You need an account at a bank that offers Zelle.',
+        summary: [
+          { label: 'Send to', value: payToLine },
+          { label: 'Amount', value: amount },
+          { label: 'Memo', value: d.orderId },
+          { label: 'Pay by', value: formatUtc(d.payBy) },
+        ],
+        steps: [
+          'Open your bank\'s app and choose Send Money with Zelle. If your bank has no Zelle, open the Zelle app and link your debit card.',
+          `Choose to send to an email address or a US mobile number, and enter ${d.payTo}.`,
+          `Check the name Zelle shows for the recipient. It should read ${d.payToName ?? 'the name we gave you'}.`,
+          `Enter exactly ${amount}.`,
+          `Add your Order ID as the memo: ${d.orderId}.`,
+          'Review the details, then tap Send.',
+          PROOF_STEP,
+        ],
+        warnings: [
+          'Zelle payments go straight from your bank and cannot be cancelled once sent. Check the email or number and the name before you confirm.',
+          'Banks set their own Zelle limits, and some hold a first payment to a new recipient. If yours is held or declined, tell us in chat.',
+        ],
+        safety,
+      }
+
     case 'BITCOIN': {
       const btc = d.btcAmount ?? ''
       return {
@@ -273,6 +301,12 @@ export function normalizeAppleCashRecipient(input: string): DetailCheck {
     return { ok: false, error: 'Enter a 10-digit US phone number, or an email address.' }
   }
   return { ok: true, value: `(${national.slice(0, 3)}) ${national.slice(3, 6)}-${national.slice(6)}` }
+}
+
+/** Zelle is sent to an email address or a US mobile number, the same two forms Apple Cash takes. */
+export function normalizeZelleRecipient(input: string): DetailCheck {
+  const check = normalizeAppleCashRecipient(input)
+  return check.ok ? check : { ok: false, error: check.error.replace('Enter a 10-digit', 'Zelle needs a 10-digit') }
 }
 
 /** USD cents → BTC as an 8-place decimal string, rounded UP so the shop is never short. */

@@ -250,7 +250,7 @@ export async function addPaymentHandle(
 
   const parsed = z
     .object({
-      method: z.enum(['CASHAPP', 'CHIME', 'APPLE_CASH']),
+      method: z.enum(['CASHAPP', 'CHIME', 'APPLE_CASH', 'ZELLE']),
       handle: z.string().trim().min(2, 'Enter the handle.').max(120),
       label: z.string().trim().max(80).optional(),
     })

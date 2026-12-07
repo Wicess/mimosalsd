@@ -35,7 +35,7 @@ export const ADMIN_AREAS: readonly AdminArea[] = [
   {
     slug: 'payments',
     label: 'Payment handles',
-    description: 'Rotate and burn Cash App, Chime and Apple Cash handles',
+    description: 'Rotate and burn Cash App, Chime, Apple Cash and Zelle handles',
     prefixes: ['/admin/payments'],
   },
   {

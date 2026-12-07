@@ -16,12 +16,13 @@ export type OrderStatus =
   | 'REJECTED'
   | 'REFUNDED'
 
-export type PaymentMethod = 'CASHAPP' | 'CHIME' | 'APPLE_CASH' | 'BITCOIN'
+export type PaymentMethod = 'CASHAPP' | 'CHIME' | 'APPLE_CASH' | 'ZELLE' | 'BITCOIN'
 
 export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   'CASHAPP',
   'CHIME',
   'APPLE_CASH',
+  'ZELLE',
   'BITCOIN',
 ]
 
@@ -38,6 +39,7 @@ export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   CASHAPP: 'Cash App',
   CHIME: 'Chime',
   APPLE_CASH: 'Apple Cash',
+  ZELLE: 'Zelle',
   BITCOIN: 'Bitcoin',
 }
 

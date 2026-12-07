@@ -22,7 +22,7 @@ export interface SendPaymentDetailsState {
 
 const schema = z.object({
   orderNumber: z.string().trim().regex(ORDER_ID_PATTERN, 'Invalid Order ID.'),
-  method: z.enum(['CASHAPP', 'CHIME', 'APPLE_CASH', 'BITCOIN']),
+  method: z.enum(['CASHAPP', 'CHIME', 'APPLE_CASH', 'ZELLE', 'BITCOIN']),
   payTo: z.string().trim().min(1, 'Enter where the customer should pay.').max(120),
   payToName: z.string().trim().max(80).optional(),
   btcAmount: z.string().trim().max(24).optional(),

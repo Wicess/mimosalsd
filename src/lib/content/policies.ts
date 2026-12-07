@@ -274,7 +274,7 @@ export const POLICIES: readonly Policy[] = [
       {
         heading: 'How do I place an order?',
         body: [
-          `Send an order request and tell us which of these you would rather pay with: ${['Cash App', 'Chime', 'Apple Cash', 'Bitcoin'].join(', ')}.`,
+          `Send an order request and tell us which of these you would rather pay with: ${['Cash App', 'Chime', 'Apple Cash', 'Zelle', 'Bitcoin'].join(', ')}.`,
           'Before anything else happens, we confirm two things:',
         ],
         list: [

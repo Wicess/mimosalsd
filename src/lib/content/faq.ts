@@ -107,7 +107,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: 'Ordering and payment',
     question: 'Which payment methods do you accept?',
     answer:
-      `Cash App, Chime, Apple Cash and Bitcoin, with ${BITCOIN_OFF}% off the items when you choose Bitcoin. Submitting an order request starts a check: we confirm the stock is there and that your address can receive it, then email payment details for the method you picked. Those details are issued for your order alone and never appear on the site. The order is confirmed when your payment arrives.`,
+      `Cash App, Chime, Apple Cash, Zelle and Bitcoin, with ${BITCOIN_OFF}% off the items when you choose Bitcoin. Submitting an order request starts a check: we confirm the stock is there and that your address can receive it, then email payment details for the method you picked. Those details are issued for your order alone and never appear on the site. The order is confirmed when your payment arrives.`,
   },
   {
     category: 'Ordering and payment',

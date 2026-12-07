@@ -63,6 +63,7 @@ enum PaymentMethod {
   CASHAPP
   CHIME
   APPLE_CASH // NOT Apple Pay — Apple Pay requires a card processor we do not have.
+  ZELLE
   BITCOIN
 }
 

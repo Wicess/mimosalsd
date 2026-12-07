@@ -60,7 +60,7 @@ const checkoutSchema = z.object({
   city: z.string().min(1, 'Enter your city.').max(120),
   stateCode: z.string().length(2, 'Choose your state.'),
   postalCode: z.string().regex(/^\d{5}(-\d{4})?$/, 'Enter a valid ZIP code.'),
-  paymentMethod: z.enum(['CASHAPP', 'CHIME', 'APPLE_CASH', 'BITCOIN']),
+  paymentMethod: z.enum(['CASHAPP', 'CHIME', 'APPLE_CASH', 'ZELLE', 'BITCOIN']),
   // No age or payment confirmation here: 64f18fe removed both checkboxes from the
   // form by decision (the age gate is the age control) and meant to remove this
   // validation with them. Left required, it refused every order with errors the

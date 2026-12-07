@@ -15,6 +15,7 @@ import {
   normalizeBtcAmount,
   normalizeCashtag,
   normalizeChimeSign,
+  normalizeZelleRecipient,
   type IssuedPaymentDetails,
   type PaymentInstructions,
 } from './instructions'
@@ -111,13 +112,15 @@ export async function issuePaymentDetails(input: IssuePaymentInput): Promise<Iss
   // ── 1. What was typed ──
   let payTo: string
   let btcAmount: string | undefined
-  if (input.method === 'CASHAPP' || input.method === 'CHIME' || input.method === 'APPLE_CASH') {
+  if (input.method === 'CASHAPP' || input.method === 'CHIME' || input.method === 'APPLE_CASH' || input.method === 'ZELLE') {
     const check =
       input.method === 'CASHAPP'
         ? normalizeCashtag(input.payTo)
         : input.method === 'CHIME'
           ? normalizeChimeSign(input.payTo)
-          : normalizeAppleCashRecipient(input.payTo)
+          : input.method === 'ZELLE'
+            ? normalizeZelleRecipient(input.payTo)
+            : normalizeAppleCashRecipient(input.payTo)
     if (!check.ok) return { ok: false, field: 'payTo', error: check.error }
     payTo = check.value
   } else {

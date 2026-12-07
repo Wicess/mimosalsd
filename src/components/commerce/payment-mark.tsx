@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
  * ── Optical size ──────────────────────────────────────────────────────────
  * A tall glyph and a long wordmark at the same height do not look the same size:
  * the wordmark looks far bigger. Each mark carries the share of the box height it
- * fills, so the four read as one row. The caller sets the box height only.
+ * fills, so the five read as one row. The caller sets the box height only.
  *
  * Decorative by construction. Every caller renders the method's name beside it,
  * and a screen reader announcing "Cash App logo, Cash App" is noise.
@@ -35,6 +35,7 @@ const MARKS: Record<PaymentMethod, Mark> = {
   CASHAPP: { kind: 'file', src: '/payments/cashapp-mark.svg', ratio: 0.7, scale: 1 },
   CHIME: { kind: 'file', src: '/payments/chime-mark.svg', ratio: 3.123, scale: 0.6 },
   APPLE_CASH: { kind: 'apple', scale: 0.72 },
+  ZELLE: { kind: 'file', src: '/payments/zelle-mark.svg', ratio: 1, scale: 0.8 },
   BITCOIN: { kind: 'file', src: '/payments/bitcoin-mark.svg', ratio: 0.761, scale: 0.9 },
 }
 

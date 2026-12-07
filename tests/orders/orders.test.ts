@@ -144,8 +144,8 @@ describe('payment method labelling', () => {
     expect(Object.values(PAYMENT_LABELS)).not.toContain('Apple Pay')
   })
 
-  it('offers exactly the four supported methods', () => {
-    expect([...PAYMENT_METHODS]).toEqual(['CASHAPP', 'CHIME', 'APPLE_CASH', 'BITCOIN'])
+  it('offers exactly the five supported methods', () => {
+    expect([...PAYMENT_METHODS]).toEqual(['CASHAPP', 'CHIME', 'APPLE_CASH', 'ZELLE', 'BITCOIN'])
   })
 })
 

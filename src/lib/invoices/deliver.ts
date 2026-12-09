@@ -4,6 +4,8 @@ import { db } from '@/lib/db/client'
 import { putObject } from '@/lib/storage/r2'
 import { postMessage } from '@/lib/chat/core'
 import { BRAND } from '@/lib/brand'
+import { sendEmail } from '@/lib/mail/mailer'
+import { orderReceivedEmail } from '@/lib/mail/templates'
 import { reportError } from '@/lib/observability/report-error'
 import type { Order } from '@/lib/orders/types'
 import { CONTACT_PROMISE, invoiceDataFromOrder, type InvoiceStage } from './data'
@@ -130,27 +132,55 @@ export function receivedChatMessage(order: Order, methodLabel: string): string {
 }
 
 /**
- * Checkout's invoice: rendered and posted after the customer's response has been
- * sent (Next's `after`), so placing an order is not held up by drawing an image.
- * Never throws: the order exists whatever happens here, and a failure is reported
- * so the owner can send the invoice by hand.
+ * Checkout's invoice, and the "order received" email that carries it: rendered and
+ * sent after the customer's response has gone (Next's `after`), so placing an order
+ * is not held up by drawing an image.
+ *
+ * It goes to the customer's EMAIL always, and into their chat too when one is linked.
+ * It used to go to the chat only, so a customer who ordered without the site's chat
+ * cookie (another browser, cookies blocked) was never sent an invoice at all, and the
+ * order-received email arrived without one.
+ *
+ * Never throws: the order exists whatever happens here. Each step is tried on its own,
+ * so an image that cannot be drawn still leaves the email going out (without it), and
+ * a chat that cannot be posted to still leaves the email going out with it. Failures
+ * are reported so the owner can send the invoice by hand.
  */
-export async function sendReceivedInvoice(order: Order, threadId: string, methodLabel: string): Promise<void> {
-  try {
-    const { key } = await renderAndStoreInvoice(order, 'RECEIVED')
-    const chatMessageId = await postInvoiceToChat({
-      threadId,
-      order,
-      key,
-      body: receivedChatMessage(order, methodLabel),
-    })
-    await recordInvoiceSent(order.id, { stage: 'RECEIVED', key, chatMessageId, emailed: null })
-  } catch (error) {
-    await reportError(error, {
+export async function sendReceivedInvoice(order: Order, threadId: string | null, methodLabel: string): Promise<void> {
+  const fail = (stage: string, error: unknown) =>
+    reportError(error, {
       source: 'action',
       severity: 'ERROR',
       routePath: '/checkout',
-      context: { stage: 'received-invoice', orderNumber: order.orderNumber },
+      context: { stage, orderNumber: order.orderNumber },
     })
+
+  let key: string | null = null
+  let png: Buffer | null = null
+  try {
+    ;({ key, png } = await renderAndStoreInvoice(order, 'RECEIVED'))
+  } catch (error) {
+    await fail('received-invoice', error)
   }
+
+  let chatMessageId: string | null = null
+  if (threadId && key) {
+    try {
+      chatMessageId = await postInvoiceToChat({ threadId, order, key, body: receivedChatMessage(order, methodLabel) })
+    } catch (error) {
+      await fail('received-invoice-chat', error)
+    }
+  }
+
+  let emailed = false
+  try {
+    const message = orderReceivedEmail(order, { invoiceAttached: png !== null })
+    emailed = await sendEmail(
+      png ? { ...message, attachments: [{ name: invoiceFileName(order.orderNumber), content: png }] } : message,
+    )
+  } catch (error) {
+    await fail('received-invoice-email', error)
+  }
+
+  await recordInvoiceSent(order.id, { stage: 'RECEIVED', key: key ?? '(image not rendered)', chatMessageId, emailed }).catch(() => undefined)
 }

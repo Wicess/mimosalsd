@@ -111,7 +111,7 @@ function orderSummaryHtml(order: Order): string {
   </table>`
 }
 
-export function orderReceivedEmail(order: Order): EmailMessage {
+export function orderReceivedEmail(order: Order, options: { invoiceAttached?: boolean } = {}): EmailMessage {
   const statusUrl = absoluteUrl(url.orderStatus(order.orderToken))
   return {
     to: order.email,
@@ -123,6 +123,7 @@ export function orderReceivedEmail(order: Order): EmailMessage {
       '',
       `${CONTACT_PROMISE} Payment details follow once it is checked.`,
       '',
+      ...(options.invoiceAttached ? ['Your invoice is attached.', ''] : []),
       `Order ${order.orderNumber}`,
       orderSummary(order),
       '',
@@ -144,6 +145,7 @@ export function orderReceivedEmail(order: Order): EmailMessage {
         emailParagraph(
           `${CONTACT_PROMISE} Payment details follow once it is checked.`,
         ),
+        ...(options.invoiceAttached ? [emailParagraph('Your invoice is attached to this email.')] : []),
         orderSummaryHtml(order),
         emailParagraph(
           `You chose to pay by ${PAYMENT_LABELS[order.preferredPaymentMethod]}.`,

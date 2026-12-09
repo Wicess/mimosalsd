@@ -16,13 +16,11 @@ import { getJurisdiction } from '@/lib/compliance/jurisdictions'
 import {
   INTENDED_USE_ATTESTATION,
 } from '@/lib/compliance/disclaimers'
-import { sendEmail } from '@/lib/mail/mailer'
 import { isUniqueViolation } from '@/lib/db/errors'
 import { reportError } from '@/lib/observability/report-error'
 import { after } from 'next/server'
 import { ensureThread, messagesUrl, visitorId } from '@/lib/chat/core'
 import { linkOrderToChat, sendReceivedInvoice } from '@/lib/invoices/deliver'
-import { orderReceivedEmail } from '@/lib/mail/templates'
 import { notify } from '@/lib/notify/ntfy'
 import { newOrderAlertBody } from '@/lib/orders/new-order-alert'
 import {
@@ -447,15 +445,14 @@ export async function submitOrder(
       context: { stage: 'link-order-chat', orderNumber },
     })
   }
-  if (chatThreadId) {
+  {
     const threadId = chatThreadId
     const placed = order
+    // The invoice goes by email whether or not a chat is linked, and into the chat when there is one.
     after(() => sendReceivedInvoice(placed, threadId, PAYMENT_LABELS[placed.preferredPaymentMethod]))
   }
 
-  // Sent after the order is persisted, and never awaited into a failure path — the
-  // order exists and ops has been notified regardless of whether the email lands.
-  await sendEmail(orderReceivedEmail(order))
+  // The order-received email, with the invoice attached, is sent by `sendReceivedInvoice` above.
 
   /*
     The owner's alert. Sent after the response, with ntfy's retries, so a slow push

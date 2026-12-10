@@ -109,8 +109,11 @@ export function collectionPage(args: {
  * it is a broken entity claim rather than an absent one. They light up on their own
  * the moment the real values land in `brand.ts`.
  */
-/** `email` is the company address as set in the admin — read with getCompanyEmail(). */
-export function organization(email: string) {
+/**
+ * `email` and `phone` are the company's, as set in the admin — read with getCompanyEmail()
+ * and getCompanyPhone(). `phone` falls back to the default number in brand.ts.
+ */
+export function organization(email: string, phone: { readonly e164: string } = { e164: BRAND.phoneE164 }) {
   /*
    * `BRAND` is `as const`, so every social handle currently narrows to the literal
    * type `''`. Widening to string here keeps this a runtime check rather than one
@@ -159,14 +162,14 @@ export function organization(email: string) {
       addressRegion: BRAND.location.regionCode,
       addressCountry: BRAND.location.country,
     },
-    ...(BRAND.phoneE164 ? { telephone: BRAND.phoneE164 } : {}),
+    ...(phone.e164 ? { telephone: phone.e164 } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
     contactPoint: [
       {
         '@type': 'ContactPoint',
         contactType: 'customer support',
         email,
-        ...(BRAND.phoneE164 ? { telephone: BRAND.phoneE164 } : {}),
+        ...(phone.e164 ? { telephone: phone.e164 } : {}),
         areaServed: 'US',
         availableLanguage: 'English',
       },

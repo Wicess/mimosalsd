@@ -43,9 +43,12 @@ export const BRAND = {
    * `tel:` link and schema.org's `telephone` want. Deriving one from the other at
    * every call site is how a site ends up with three different spellings of the
    * same number.
+   *
+   * This is the DEFAULT. The number in use is set in Admin → Settings and read with
+   * `getCompanyPhone()` (lib/site/company-phone.server.ts).
    */
-  phone: '+1 (608) 556-4932' as string,
-  phoneE164: '+16085564932' as string,
+  phone: '+1 (414) 398-9648' as string,
+  phoneE164: '+14143989648' as string,
   /**
    * PENDING — the client's own postal address, set in Admin → Settings.
    *

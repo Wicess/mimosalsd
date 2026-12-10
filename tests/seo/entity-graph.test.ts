@@ -54,7 +54,7 @@ describe('placeholder-safe entity fields', () => {
     The number landed on 2026-09-27, so the blank case is no longer observable here.
     What still has to hold is the FORM: schema.org wants E.164, and the site keeps a
     separate readable spelling for people. If those two ever swap places, a search
-    engine gets "+1 (608) 556-4932" as a machine-readable number.
+    engine gets "+1 (414) 398-9648" as a machine-readable number.
   */
   it('emits telephone in E.164, not the readable spelling', () => {
     const node = organization(DEFAULT_COMPANY_EMAIL)

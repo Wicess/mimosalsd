@@ -13,6 +13,7 @@ import {
 } from '@/lib/seo/structured-data'
 import { pageMetadata } from '@/lib/seo/meta'
 import { getCompanyEmail } from '@/lib/site/company-email.server'
+import { getCompanyPhone } from '@/lib/site/company-phone.server'
 
 export const metadata: Metadata = pageMetadata({
   title: `About Us, Mimosa Hostilis Root Bark Supplier Since ${BRAND.track.foundedYear}`,
@@ -24,6 +25,7 @@ const REVIEWED = '2026-09-28'
 
 export default async function AboutPage() {
   const email = await getCompanyEmail()
+  const phone = await getCompanyPhone()
   /*
     The About page is where a search engine and an answer engine resolve "who is this
     business?". Emitting the full Organization node here as well as on the home page
@@ -37,7 +39,7 @@ export default async function AboutPage() {
       name: `About ${BRAND.name}`,
       url: absoluteUrl(url.about()),
       lastReviewed: REVIEWED,
-      mainEntity: organization(email),
+      mainEntity: organization(email, phone),
     },
     breadcrumbList([{ name: 'About', path: url.about() }]),
   ]
@@ -92,7 +94,7 @@ export default async function AboutPage() {
             {
               heading: 'Talk to a person',
               body: [
-                `Email ${email} or call ${BRAND.phone}. Questions about an order, a cut of bark or a bulk quantity all come to the same people you can see below.`,
+                `Email ${email} or call ${phone.display}. Questions about an order, a cut of bark or a bulk quantity all come to the same people you can see below.`,
               ],
             },
           ]}

@@ -3,9 +3,10 @@ import { AdminPage, Cell, DataTable, EmptyState, Row } from '@/components/admin/
 import { BRAND } from '@/lib/brand'
 import { CrudPanel, Field, TextArea } from '@/components/admin/forms'
 import { saveSetting } from '@/app/actions/admin-crud'
-import { saveCompanyEmail, savePostalAddress } from '@/app/actions/admin-settings'
+import { saveCompanyEmail, saveCompanyPhone, savePostalAddress } from '@/app/actions/admin-settings'
 import { getCompanyEmail } from '@/lib/site/company-email.server'
 import { getPostalAddress } from '@/lib/site/postal-address.server'
+import { getCompanyPhone } from '@/lib/site/company-phone.server'
 import { changeAdminEmail, changeAdminPassword } from '@/app/actions/admin-account'
 import { getAdminIdentity, BOOTSTRAP_USER_ID } from '@/lib/admin/auth'
 
@@ -143,6 +144,43 @@ async function CompanyEmail() {
 }
 
 /**
+ * The company's phone number. Shown on the contact and about pages, in the machine-
+ * readable data search engines read, and in the AI-readable site summary. Set here,
+ * used everywhere.
+ */
+async function CompanyPhone() {
+  const phone = await getCompanyPhone()
+  return (
+    <section className="mb-8 rounded-lg border border-border bg-surface p-5">
+      <h2 className="font-display text-lg text-foreground">Company phone</h2>
+      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-foreground-muted">
+        The one number the whole site uses: the call link on the contact page, the About
+        page, and search results. Change it once and it changes everywhere.
+      </p>
+      <p className="mt-4 flex flex-wrap items-baseline gap-x-3 text-sm">
+        <span className="text-foreground-muted">In use now</span>
+        <a href={`tel:${phone.e164}`} className="inline-block py-1 font-medium text-foreground underline underline-offset-4">
+          {phone.display}
+        </a>
+      </p>
+      <div className="mt-4">
+        <CrudPanel summary="Change company phone" action={saveCompanyPhone}>
+          <Field
+            label="Company phone"
+            name="phone"
+            type="tel"
+            required
+            defaultValue={phone.display}
+            autoComplete="off"
+            hint="A ten-digit US number. Any common spelling works; it is saved as +1 (555) 123-4567."
+          />
+        </CrudPanel>
+      </div>
+    </section>
+  )
+}
+
+/**
  * The postal address in the footer of every marketing email. CAN-SPAM requires one,
  * so blasts refuse to send until it is set — which used to take a code change.
  */
@@ -189,6 +227,8 @@ async function Settings() {
       <SignIn />
 
       <CompanyEmail />
+
+      <CompanyPhone />
 
       <PostalAddress />
 

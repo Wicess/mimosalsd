@@ -7,6 +7,7 @@ import { PageSection } from '@/components/layout/page-section'
 import { PostalAddress } from '@/components/layout/postal-address'
 import { BRAND } from '@/lib/brand'
 import { getCompanyEmail } from '@/lib/site/company-email.server'
+import { getCompanyPhone } from '@/lib/site/company-phone.server'
 import { absoluteUrl, url } from '@/lib/seo/routes'
 import { breadcrumbList, jsonLdScript, organization } from '@/lib/seo/structured-data'
 import { pageMetadata } from '@/lib/seo/meta'
@@ -75,6 +76,7 @@ export default async function ContactPage({
   searchParams: Promise<{ topic?: string | string[] }>
 }) {
   const email = await getCompanyEmail()
+  const phone = await getCompanyPhone()
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -82,7 +84,7 @@ export default async function ContactPage({
       name: `Contact ${BRAND.name}`,
       url: absoluteUrl(url.contact()),
       lastReviewed: REVIEWED,
-      mainEntity: organization(email),
+      mainEntity: organization(email, phone),
     },
     breadcrumbList([{ name: 'Contact', path: url.contact() }]),
   ]
@@ -160,10 +162,10 @@ export default async function ContactPage({
           </p>
           <p className="mt-1">
             <a
-              href={`tel:${BRAND.phoneE164}`}
+              href={`tel:${phone.e164}`}
               className="inline-flex min-h-11 items-center font-display text-xl text-primary underline underline-offset-4"
             >
-              {BRAND.phone}
+              {phone.display}
             </a>
           </p>
           <PostalAddress className="mt-2 text-foreground-muted" />

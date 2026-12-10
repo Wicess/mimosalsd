@@ -6,6 +6,7 @@ import { db } from '@/lib/db/client'
 import { requireArea } from '@/lib/admin/guard'
 import { recordAdminAction } from '@/lib/admin/audit'
 import { COMPANY_EMAIL_KEY, normaliseCompanyEmail, SITE_SETTINGS_TAG } from '@/lib/site/company-email'
+import { COMPANY_PHONE_KEY, normaliseCompanyPhone } from '@/lib/site/company-phone'
 import { normalisePostalAddress, POSTAL_ADDRESS_KEY } from '@/lib/site/postal-address'
 import type { CrudState } from './admin-crud'
 
@@ -104,4 +105,49 @@ export async function savePostalAddress(_prev: CrudState, formData: FormData): P
   revalidatePath('/admin/settings')
   revalidatePath('/admin/campaigns', 'layout')
   return { ok: `Saved. Email blasts will carry: ${address}` }
+}
+
+/**
+ * Set the company's phone number.
+ *
+ * Its own action for the same reasons as the email: it has to be a real US number (a
+ * typo is every call link and every search result that names the business), saving it
+ * must refresh every page that shows it, and the change is written to the audit trail.
+ */
+export async function saveCompanyPhone(_prev: CrudState, formData: FormData): Promise<CrudState> {
+  const guard = await requireArea('/admin/settings')
+  if (!guard.ok) return { error: guard.error }
+
+  const phone = normaliseCompanyPhone(formData.get('phone') ?? '')
+  if (!phone) return { error: 'Enter a ten-digit US phone number, for example (414) 398-9648.' }
+
+  const before = await db.setting.findUnique({ where: { key: COMPANY_PHONE_KEY } })
+  if (before?.value === phone.display) return { ok: `The company phone is already ${phone.display}.` }
+
+  const after = await db.setting.upsert({
+    where: { key: COMPANY_PHONE_KEY },
+    update: { value: phone.display, updatedBy: guard.identity.email },
+    create: {
+      key: COMPANY_PHONE_KEY,
+      value: phone.display,
+      label: 'Company phone: the number shown and called across the site',
+      group: 'brand',
+      updatedBy: guard.identity.email,
+    },
+  })
+  await recordAdminAction({
+    entityType: 'Setting',
+    entityId: COMPANY_PHONE_KEY,
+    action: before ? 'UPDATE' : 'CREATE',
+    actor: guard.identity,
+    before,
+    after,
+    reason: `Company phone set to ${phone.display}`,
+  })
+
+  // Every cached read of the number, then every page built with it: the contact and
+  // about pages, llms.txt and the structured data.
+  updateTag(SITE_SETTINGS_TAG)
+  revalidatePath('/', 'layout')
+  return { ok: `Saved. The site now uses ${phone.display} everywhere.` }
 }

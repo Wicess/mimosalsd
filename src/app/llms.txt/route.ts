@@ -12,6 +12,7 @@ import { cacheTag } from 'next/cache'
 import { CONTENT_TAG, listAllGuides, listAllPosts } from '@/lib/content/merged-content'
 import { SITE_SETTINGS_TAG } from '@/lib/site/company-email'
 import { getCompanyEmail } from '@/lib/site/company-email.server'
+import { getCompanyPhone } from '@/lib/site/company-phone.server'
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -165,7 +166,7 @@ async function buildLlmsTxt(): Promise<string> {
     '## Contact',
     '',
     `- Email: ${await getCompanyEmail()}`,
-    `- Telephone: ${BRAND.phone}`,
+    `- Telephone: ${(await getCompanyPhone()).display}`,
     '',
     '---',
     '',

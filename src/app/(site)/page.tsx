@@ -20,6 +20,7 @@ import { url } from '@/lib/seo/routes'
 import { jsonLdScript, organization, website } from '@/lib/seo/structured-data'
 import { listMergedProducts } from '@/lib/catalog/merged'
 import { getCompanyEmail } from '@/lib/site/company-email.server'
+import { getCompanyPhone } from '@/lib/site/company-phone.server'
 import { formatCents } from '@/lib/utils'
 import { Mona_Sans } from 'next/font/google'
 import { HeroVideo, type HeroVideoClip } from '@/components/marketing/hero-video'
@@ -137,7 +138,7 @@ export default async function Home() {
     Organization and WebSite are the site's identity nodes — the ones a knowledge
     panel and an answer engine resolve "who is this?" against.
   */
-  const jsonLd = [organization(await getCompanyEmail()), website()]
+  const jsonLd = [organization(await getCompanyEmail(), await getCompanyPhone()), website()]
 
   return (
     <>

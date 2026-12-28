@@ -8,9 +8,9 @@ export const metadata: Metadata = {
 
 /**
  * The profile's default page: the chat, full screen, with the other profile pages at the top.
- * `?placed=1` is where checkout sends a customer: straight to the invoice for the order they just placed.
+ * Checkout sends a customer here with `?placed=1`; the chat reads that in the browser, so this
+ * page stays static.
  */
-export default async function AccountChatPage({ searchParams }: { searchParams: Promise<{ placed?: string }> }) {
-  const { placed } = await searchParams
-  return <AccountChat justPlaced={placed === '1'} />
+export default function AccountChatPage() {
+  return <AccountChat />
 }

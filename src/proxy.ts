@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
 import { ADMIN_NEXT_COOKIE, canAccessAdminPath, firstAllowedAdminPath } from '@/lib/admin/areas'
 import { catalog } from '@/lib/catalog/repository'
+import { getOpenCategory, isRetiredCategory } from '@/lib/catalog/retired'
 import { isPostedSlug } from '@/lib/catalog/posted-slugs'
 import { isPostedContent, type PostedContentKind } from '@/lib/content/posted-content-slugs'
 import { getJurisdictionBySlug } from '@/lib/compliance/jurisdictions'
@@ -203,10 +204,11 @@ export function routeExists(pathname: string): boolean {
     exists = Boolean(slug && getJurisdictionBySlug(slug))
   } else if (pathname.startsWith('/product/')) {
     const slug = segment(pathname, 1)
-    exists = Boolean(slug && catalog.getProduct(slug))
+    const authored = slug ? catalog.getProduct(slug) : undefined
+    exists = Boolean(authored && !isRetiredCategory(authored.categorySlug))
   } else if (pathname.startsWith('/shop/')) {
     const slug = segment(pathname, 1)
-    exists = Boolean(slug && catalog.getCategory(slug))
+    exists = Boolean(slug && getOpenCategory(slug))
   } else if (pathname.startsWith('/blog/') && !pathname.startsWith('/blog/category/')) {
     const slug = segment(pathname, 1)
     exists = Boolean(slug && getPost(slug))

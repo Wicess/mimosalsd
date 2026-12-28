@@ -1,5 +1,5 @@
+import { openCategories } from '@/lib/catalog/retired'
 import type { Metadata } from 'next'
-import { catalog } from '@/lib/catalog/repository'
 import { FdaDisclaimer } from '@/components/compliance/fda-disclaimer'
 import { PageSection } from '@/components/layout/page-section'
 import { BRAND } from '@/lib/brand'
@@ -26,7 +26,7 @@ export default async function BulkPage() {
     never offer a line the shop has dropped. It asks for categories only: the owner
     prices a bulk order per line, so the category is the fact a quote needs.
   */
-  const quoteCategories = catalog.listCategories().map((c) => ({
+  const quoteCategories = openCategories().map((c) => ({
     slug: c.slug,
     name: c.name,
   }))

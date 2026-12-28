@@ -54,7 +54,7 @@ export default async function AboutPage() {
       <PageSection first>
         <PolicyProse
           title={`About ${BRAND.name}`}
-          summary={`${BRAND.name} has supplied Mimosa hostilis root bark and disposables to customers across the United States since ${BRAND.track.foundedYear}. This page covers who runs the business, what it sells, and how an order goes from request to doorstep.`}
+          summary={`${BRAND.name} has supplied Mimosa hostilis root bark to customers across the United States since ${BRAND.track.foundedYear}. This page covers who runs the business, what it sells, and how an order goes from request to doorstep.`}
           lastReviewedAt={REVIEWED}
           sections={[
             /*
@@ -81,14 +81,14 @@ export default async function AboutPage() {
               heading: 'What we sell',
               body: [
                 'Root bark comes first. Mimosa hostilis and sassafras root bark, sold by weight as raw material for natural dyeing, soap making and craft, in powder, shredded and stripped cuts.',
-                `Disposables sit alongside it: ready-to-use disposable vapor products for adults aged ${BRAND.minimumAge} and over. Each product page lists what the device contains, its flavour and its size, so you know exactly what you are ordering.`,
+                'Each product page lists the cut, the size and the price per pound, so you know exactly what you are ordering. Larger quantities are quoted through the bulk page.',
               ],
             },
             {
               heading: 'How an order works',
               body: [
                 'You place your order and a person confirms it against the address it is going to. Payment details then arrive in your order chat on this site, and by email, for the method you chose.',
-                'Once payment is confirmed, the order is weighed, packed and handed to the carrier, and the tracking number follows. Disposables travel as a separate parcel from root bark.',
+                'Once payment is confirmed, the order is weighed, packed and handed to the carrier, and the tracking number follows.',
               ],
             },
             {
@@ -101,7 +101,6 @@ export default async function AboutPage() {
           relatedHeading="Shop"
           related={[
             { label: 'Mimosa hostilis root bark', href: url.category('mimosa-hostilis') },
-            { label: 'Disposables', href: url.category('disposable-vapes') },
             { label: 'Wholesale and bulk pricing', href: url.bulk() },
           ]}
         />

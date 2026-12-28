@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import Image from 'next/image'
-import { catalog } from '@/lib/catalog/repository'
+import { openCategories } from '@/lib/catalog/retired'
 import { NAV_CATEGORY_SLUGS } from '@/lib/catalog/catalog.data'
 import { BRAND } from '@/lib/brand'
 import { url } from '@/lib/seo/routes'
@@ -38,8 +38,7 @@ export function SiteHeader() {
       whole, where the full names showed one and a half categories. The pages
       those links open still carry the full names in their headings and titles.
     */
-    ...catalog
-      .listCategories()
+    ...openCategories()
       .filter((c) => NAV_CATEGORY_SLUGS.includes(c.slug))
       .map((c) => ({ label: c.navLabel ?? c.name, href: url.category(c.slug) })),
     { label: 'Where we ship', href: url.legalityHub() },

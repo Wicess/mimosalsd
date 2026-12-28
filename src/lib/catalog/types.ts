@@ -87,6 +87,15 @@ export interface LabBatch {
 
 export interface Category {
   readonly slug: string
+  /**
+   * Taken off the storefront for now (owner, 2026-12-28: focus on Mimosa root bark).
+   *
+   * A retired category is not listed anywhere (navigation, shop, sitemap, llms.txt,
+   * quote form), its page returns a real 404, and none of its products can be bought or
+   * opened, whatever their own `isActive` says. Nothing is deleted: removing the flag
+   * brings the category and its products back exactly as they were.
+   */
+  readonly retired?: boolean
   readonly name: string
   /**
    * The short label the site navigation uses, where the full name does not fit.

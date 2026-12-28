@@ -1,7 +1,7 @@
+import { openCategories } from '@/lib/catalog/retired'
 import { ensureLiveStateRules } from '@/lib/compliance/live-state-rules'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { catalog } from '@/lib/catalog/repository'
 import { getVisitorState } from '@/lib/geo/visitor-state'
 import { getAllStateLegality, getStateLegality } from '@/lib/legality/state-pages'
 import { publishedLocations } from '@/lib/locations/locations'
@@ -169,7 +169,7 @@ export default async function ShopNearMePage() {
             The catalog at a glance
           </h2>
           <p className="mt-2 max-w-[70ch] leading-relaxed text-foreground-muted">
-            There are {products.length} products in {catalog.listCategories().length}{' '}
+            There are {products.length} products in {openCategories().length}{' '}
             lines, and every one can be ordered nationwide. We keep the lab report for each
             batch on file; verified buyers can ask for a certified copy of theirs.
           </p>

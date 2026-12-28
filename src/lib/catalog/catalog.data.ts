@@ -83,6 +83,7 @@ export const CATEGORIES: readonly Category[] = [
   },
   {
     slug: 'amanita',
+    retired: true,
     name: 'Amanita Muscaria',
     navLabel: 'Mushrooms',
     productLine: 'AMANITA',
@@ -169,6 +170,7 @@ export const CATEGORIES: readonly Category[] = [
   */
   {
     slug: 'disposable-vapes',
+    retired: true,
     name: 'Disposable Vapes',
     navLabel: 'Disposables',
     productLine: 'VAPE',
@@ -241,6 +243,7 @@ export const CATEGORIES: readonly Category[] = [
   */
   {
     slug: 'others',
+    retired: true,
     name: 'Others',
     navLabel: 'Others',
     productLine: 'VAPE',

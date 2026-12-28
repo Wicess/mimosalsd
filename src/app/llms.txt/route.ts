@@ -1,4 +1,4 @@
-import { catalog } from '@/lib/catalog/repository'
+import { openCategories } from '@/lib/catalog/retired'
 import { CATALOG_TAG, listMergedProducts } from '@/lib/catalog/merged'
 import { listPrice } from '@/lib/catalog/types'
 import { formatCents } from '@/lib/utils'
@@ -70,7 +70,7 @@ async function buildLlmsTxt(): Promise<string> {
   */
   await ensureLiveStateRules()
 
-  const categories = catalog.listCategories().filter((c) => NAV_CATEGORY_SLUGS.includes(c.slug))
+  const categories = openCategories().filter((c) => NAV_CATEGORY_SLUGS.includes(c.slug))
   const [guides, posts, allProducts] = await Promise.all([listAllGuides(), listAllPosts(), listMergedProducts().catch(() => [])])
   const products = allProducts.filter(describedHere)
   // Only the per-state pages that are indexable: listing a noindex page to an answer engine sends it somewhere search engines were told to ignore.

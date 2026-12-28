@@ -1,3 +1,4 @@
+import { openCategories } from '@/lib/catalog/retired'
 import type { MetadataRoute } from 'next'
 import { cacheTag } from 'next/cache'
 import { db } from '@/lib/db/client'
@@ -86,7 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const merged = await listMergedProducts()
   // An empty category renders noindex (shop/[category]), so it is not submitted either.
-  const categoryEntries = catalog.listCategories().filter((c) => merged.some((p) => p.categorySlug === c.slug)).map((c) => ({
+  const categoryEntries = openCategories().filter((c) => merged.some((p) => p.categorySlug === c.slug)).map((c) => ({
     url: absoluteUrl(url.category(c.slug)),
     lastModified: RELEASE_DATE,
     changeFrequency: ROUTES.category.changeFrequency,

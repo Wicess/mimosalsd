@@ -1,7 +1,7 @@
+import { openCategories } from '@/lib/catalog/retired'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
-import { catalog } from '@/lib/catalog/repository'
 import { getMergedCategory, listMergedProducts } from '@/lib/catalog/merged'
 import { CategoryAboutBand } from '@/components/commerce/category-about'
 import {
@@ -23,7 +23,7 @@ import {
 import { pageMetadata } from '@/lib/seo/meta'
 
 export async function generateStaticParams() {
-  return catalog.listCategories().map((c) => ({ category: c.slug }))
+  return openCategories().map((c) => ({ category: c.slug }))
 }
 
 export async function generateMetadata({

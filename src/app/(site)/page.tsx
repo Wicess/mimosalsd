@@ -1,6 +1,6 @@
+import { openCategories } from '@/lib/catalog/retired'
 import type { Metadata } from 'next'
 import Image, { getImageProps } from 'next/image'
-import { catalog } from '@/lib/catalog/repository'
 import { listAllPosts } from '@/lib/content/merged-content'
 import { ArticleFeature, BulkBand } from '@/components/marketing/home-sections'
 import { LegalityChecker } from '@/components/marketing/legality-checker'
@@ -127,7 +127,7 @@ const STARTER_ARTICLES = [
 ] as const
 
 export default async function Home() {
-  const categories = catalog.listCategories()
+  const categories = openCategories()
   // A mix: one from each category in turn, so the row shows the whole shop rather than its largest aisle.
   const featured = mixByCategory(await listMergedProducts({ sort: 'featured' }), 5)
   const rootBark = await listMergedProducts({ categorySlug: FOCUS_CATEGORY, sort: 'featured' })

@@ -3,6 +3,7 @@ import 'server-only'
 import { toPostedProduct } from './posted-product'
 import { cacheTag } from 'next/cache'
 import { CATEGORIES, PRODUCTS } from './catalog.data'
+import { isRetiredCategory } from './retired'
 import { createInMemoryCatalog, type CatalogProvider } from './repository'
 import { applyOverrides, type ProductOverrideRecord } from './overrides'
 import {
@@ -122,7 +123,10 @@ async function mergedCatalog(): Promise<CatalogProvider> {
   const [overrides, posted] = await Promise.all([loadOverrides(), loadPostedProducts()])
   // PRODUCTS, not catalog.listProducts(): the authored array includes deactivated
   // products, and an override has to be able to bring one back.
-  return createInMemoryCatalog([...applyOverrides(PRODUCTS, overrides), ...posted])
+  // Products in a retired category are not for sale, whatever their own flag says.
+  return createInMemoryCatalog(
+    [...applyOverrides(PRODUCTS, overrides), ...posted].filter((p) => !isRetiredCategory(p.categorySlug)),
+  )
 }
 
 /** One product, edits applied. `undefined` when the slug is not in the catalogue. */
@@ -195,7 +199,7 @@ async function loadCategoryOverrides(): Promise<
 export async function getMergedCategory(slug: string): Promise<Category | undefined> {
   const overrides = await loadCategoryOverrides()
   const authored = CATEGORIES.find((category) => category.slug === slug)
-  if (!authored) return undefined
+  if (!authored || authored.retired) return undefined
   return applyCategoryOverrides([authored], overrides)[0]
 }
 

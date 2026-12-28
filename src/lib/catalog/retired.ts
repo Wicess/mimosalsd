@@ -9,6 +9,9 @@ import type { Category } from './types'
  * every category and product, so the compliance and pricing code behind them keeps
  * working and keeps its tests, and bringing a category back is removing one flag.
  * Everything a visitor, a crawler or the proxy sees goes through here.
+ *
+ * Products added straight to the database (not through the admin form) appear after the
+ * next deploy, because the catalogue cache is only cleared by an admin save or a new build.
  */
 export function isRetiredCategory(slug: string): boolean {
   return CATEGORIES.some((c) => c.slug === slug && c.retired === true)

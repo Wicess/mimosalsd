@@ -130,8 +130,8 @@ export async function submitOrder(
 
   /*
     The same field rules the form runs before it submits (lib/forms/fields.ts), so a
-    request that skipped the browser is refused with the same words. The intended-use
-    box depends on the cart and is checked below, once the cart is known.
+    request that skipped the browser is refused with the same words. There is no
+    intended-use box at checkout any more (owner, 2026-12-28).
   */
   const str = (k: string) => (typeof raw[k] === 'string' ? (raw[k] as string) : '')
   const fieldErrors = validateCheckoutFields(
@@ -198,14 +198,6 @@ export async function submitOrder(
   const needsIntendedUse = cart.compliance.requiredAttestations.includes(
     'NOT_FOR_HUMAN_CONSUMPTION',
   )
-  if (needsIntendedUse && data.intendedUseConfirmed !== 'on') {
-    return {
-      errors: {
-        intendedUseConfirmed:
-          'Tick the box to confirm the intended use of the botanical material in your order.',
-      },
-    }
-  }
 
   /*
     Computed once, here, and stored on the order. Re-deriving it from a rate when an
@@ -270,7 +262,7 @@ export async function submitOrder(
   // Attestation text is stored VERBATIM. Wording changes over time; the evidence of
   // what this customer actually agreed to must not.
   const attestations: AcceptedAttestation[] = [
-    ...(needsIntendedUse
+    ...(needsIntendedUse && data.intendedUseConfirmed === 'on'
       ? [
           {
             kind: 'NOT_FOR_HUMAN_CONSUMPTION' as const,
@@ -476,5 +468,6 @@ export async function submitOrder(
     }),
   )
 
-  redirect(url.orderStatus(orderToken))
+  // Straight into the chat, where the invoice arrives. With no chat to land in, the order page.
+  redirect(chatThreadId ? `${url.accountChat()}?placed=1` : url.orderStatus(orderToken))
 }

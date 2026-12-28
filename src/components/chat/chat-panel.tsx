@@ -1,5 +1,7 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+import { CHAT_URL } from '@/lib/chat/reply-notify'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { BRAND } from '@/lib/brand'
 import { PresenceDot } from '@/components/chat/presence-dot'
@@ -9,6 +11,7 @@ import {
   BellIcon,
   CheckIcon,
   CrossIcon,
+  ExpandIcon,
   PaperclipIcon,
   SendIcon,
   ShieldIcon,
@@ -76,10 +79,17 @@ function Bubble({
 
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'} motion-safe:animate-[fade-in_180ms_ease-out]`}>
-      <div className={`flex max-w-[82%] flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
+      <div
+        className={`flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'} ${
+          // A message with a picture is as wide as the picture wants, up to a comfortable size, so the
+          // picture fills the bubble edge to edge instead of floating in it with empty space around.
+          m.attachment && isImage && src ? 'w-[82%] max-w-[min(82%,24rem)]' : 'max-w-[82%]'
+        }`}
+      >
         <div
           className={[
             'overflow-hidden text-[15px] leading-relaxed',
+            m.attachment && isImage && src ? 'w-full' : '',
             // The tail: the corner nearest the sender squares off.
             mine
               ? 'rounded-[20px] rounded-br-md bg-primary text-on-primary'
@@ -99,7 +109,7 @@ function Bubble({
             >
               {/* A signed, short-lived URL or a local blob — nothing for next/image to optimise. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={m.attachment.name} onLoad={onMedia} className="max-h-72 w-full max-w-[260px] object-cover object-top" />
+              <img src={src} alt={m.attachment.name} onLoad={onMedia} className="block h-auto max-h-[32rem] w-full object-cover object-top" />
             </button>
           ) : null}
           {m.attachment && !isImage ? (
@@ -159,11 +169,14 @@ export function ChatPanel({
   open,
   onClose,
   variant = 'widget',
+  justPlaced = false,
 }: {
   open: boolean
   onClose: () => void
   /** `page`: the full-screen profile chat, which has its own back button instead of a close. */
   variant?: 'widget' | 'page'
+  /** The customer has just placed an order: the invoice is being drawn and will arrive in a moment. */
+  justPlaced?: boolean
 }) {
   const {
     messages,
@@ -172,6 +185,7 @@ export function ChatPanel({
     send,
     sendFile,
     reportTyping,
+    refresh,
     publicId,
     hasEmail,
     notificationsOn,
@@ -179,6 +193,20 @@ export function ChatPanel({
     enableNotifications,
     disableNotifications,
   } = useChat({ open })
+  const router = useRouter()
+  // Straight after an order the invoice is still being drawn. Look again every few seconds
+  // until it arrives (at most a minute), rather than leaving the customer on an empty chat.
+  const invoiceArrived = messages.some((m) => m.attachment)
+  useEffect(() => {
+    if (!justPlaced || invoiceArrived) return
+    let tries = 0
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return
+      if (++tries > 12) return window.clearInterval(timer)
+      void refresh()
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [justPlaced, invoiceArrived, refresh])
   const [notifyNote, setNotifyNote] = useState<string | null>(null)
   // The photo, invoice or file open in the on-site viewer.
   const [viewing, setViewing] = useState<ViewerItem | null>(null)
@@ -326,6 +354,20 @@ export function ChatPanel({
           >
             <BellIcon className="size-5" />
             {notificationsOn ? <span aria-hidden className="absolute top-2.5 right-2.5 size-2 rounded-full bg-accent" /> : null}
+          </button>
+        ) : null}
+        {variant === 'widget' ? (
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              router.push(CHAT_URL)
+            }}
+            aria-label="Expand chat to full screen"
+            title="Expand"
+            className="inline-flex size-11 items-center justify-center rounded-full text-foreground-muted hover:bg-surface-sunken hover:text-foreground"
+          >
+            <ExpandIcon className="size-5" />
           </button>
         ) : null}
         {variant === 'widget' ? (

@@ -270,14 +270,15 @@ export function Select({
                 role="option"
                 aria-selected={isSelected}
                 /*
-                  pointerdown, not click: the button would otherwise lose focus first
-                  and the outside-tap handler would close the list before the choice
-                  landed.
+                  Chosen on CLICK, which a touch produces only for a tap, never for a
+                  scroll. It used to choose on pointerdown, so putting a finger on the
+                  list to scroll it picked whatever was under the finger and closed it:
+                  the dropdown "disappeared" on every scroll or tap on a phone.
+                  pointerdown still keeps focus on the button, so the list stays open
+                  while it is touched.
                 */
-                onPointerDown={(event) => {
-                  event.preventDefault()
-                  choose(i)
-                }}
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={() => choose(i)}
                 onPointerMove={() => setActive(i)}
                 className={cn(
                   'flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 text-sm whitespace-nowrap text-foreground md:min-h-11 md:px-3',

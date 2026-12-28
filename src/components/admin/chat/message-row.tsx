@@ -133,7 +133,12 @@ export function MessageRow({
         </div>
       ) : null}
 
-      <div className={`flex max-w-[85%] flex-col gap-1 md:max-w-[75%] ${mine ? 'items-end' : 'items-start'}`}>
+      <div
+        className={`flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'} ${
+          // A message with a picture is as wide as the picture wants, up to a comfortable size.
+          m.attachment && isImage && src ? 'w-[85%] max-w-[min(85%,26rem)]' : 'max-w-[85%] md:max-w-[75%]'
+        }`}
+      >
         {isEditing ? (
           <div className="w-72 max-w-full rounded-2xl bg-surface p-2 shadow-sm ring-2 ring-[var(--ring)]">
             <textarea
@@ -177,6 +182,7 @@ export function MessageRow({
                 ? 'rounded-[18px] rounded-br-md bg-primary text-on-primary shadow-sm'
                 : `rounded-[18px] rounded-bl-md border bg-surface text-foreground shadow-sm ${flags.length ? 'ring-2 ring-warning-fg/40' : ''}`,
               m.pending ? 'opacity-70' : '',
+              m.attachment && isImage && src ? 'w-full' : '',
             ].join(' ')}
           >
             {m.attachment && isImage && src ? (
@@ -187,7 +193,7 @@ export function MessageRow({
                   src={src}
                   alt={m.attachment.name}
                   loading="lazy"
-                  className="max-h-72 w-full max-w-[280px] object-cover"
+                  className="block h-auto max-h-[32rem] w-full object-cover object-top"
                 />
               </a>
             ) : null}

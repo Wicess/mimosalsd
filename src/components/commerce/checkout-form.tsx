@@ -10,9 +10,6 @@ import {
   type CouponPreview,
 } from '@/app/actions/checkout'
 import { JURISDICTIONS } from '@/lib/compliance/jurisdictions'
-import {
-  INTENDED_USE_ATTESTATION,
-} from '@/lib/compliance/disclaimers'
 import { PAYMENT_LABELS, PAYMENT_METHODS, type PaymentMethod } from '@/lib/orders/types'
 import { discountPercent } from '@/lib/orders/payment-discount'
 import { APP_DISCOUNT_PERCENT, orderTotals, SUBSCRIBER_DISCOUNT_PERCENT } from '@/lib/orders/coupons'
@@ -23,6 +20,7 @@ import { formatCents } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { AlertIcon } from '@/components/ui/icon'
 import { Select } from '@/components/ui/select'
+import { formatAddress, parseUsAddress, type ParsedAddress } from '@/lib/forms/address'
 import {
   CHECKOUT_FIELD_ORDER,
   fixFieldsMessage,
@@ -111,14 +109,12 @@ function describe(id: string, errors: FieldErrors, hasHint = false) {
  */
 export function CheckoutForm({
   defaultStateCode,
-  requiresIntendedUse,
   subtotalCents,
   eligibleSubtotalCents,
   shippingCents,
   welcome,
 }: {
   defaultStateCode?: string
-  requiresIntendedUse: boolean
   /** Goods only. The Bitcoin saving is quoted against this, never against shipping. */
   subtotalCents: number
   /** Goods a discount may reduce: everything but vapes. */
@@ -146,17 +142,44 @@ export function CheckoutForm({
   const [clientErrors, setClientErrors] = useState<FieldErrors>({})
   const [edited, setEdited] = useState<ReadonlySet<string>>(new Set())
   const [attempted, setAttempted] = useState(false)
+  // The address can be typed as one line or as separate fields. Either way the order gets the
+  // same five fields: the one-line text is split here, and the server checks the result.
+  const [addressMode, setAddressMode] = useState<'fields' | 'single'>('fields')
+  const [fullAddress, setFullAddress] = useState('')
+  const [fullTouched, setFullTouched] = useState(false)
+  const [carried, setCarried] = useState<Partial<ParsedAddress>>({})
+  const parsedAddress = parseUsAddress(fullAddress)
+  const switchAddressMode = (next: 'fields' | 'single') => {
+    if (next === addressMode) return
+    if (next === 'single') {
+      const form = formRef.current
+      const read = (name: string) => (form?.elements.namedItem(name) as HTMLInputElement | null)?.value ?? ''
+      const current = {
+        addressLine1: read('addressLine1'),
+        addressLine2: read('addressLine2'),
+        city: read('city'),
+        stateCode: read('stateCode'),
+        postalCode: read('postalCode'),
+      }
+      setFullAddress(formatAddress(current))
+    } else {
+      // What was understood is carried over; what was not is left for the customer to fill in.
+      setCarried(parsedAddress.ok ? parsedAddress.address : {})
+    }
+    setClientErrors({})
+    setAddressMode(next)
+  }
   const serverErrors = Object.fromEntries(Object.entries(state.errors ?? {}).filter(([k]) => !edited.has(k)))
   const errors: FieldErrors = { ...serverErrors, ...clientErrors }
   const errorCount = Object.keys(errors).length
 
   const checkAll = (form: HTMLFormElement) =>
-    validateCheckoutFields(formValues(form, CHECKOUT_FIELD_ORDER), { requiresIntendedUse })
+    validateCheckoutFields(formValues(form, CHECKOUT_FIELD_ORDER), { requiresIntendedUse: false })
 
   const focusFirst = (found: FieldErrors) => {
     const first = CHECKOUT_FIELD_ORDER.find((name) => found[name])
     if (!first) return
-    const el = document.getElementById(first)
+    const el = document.getElementById(first) ?? document.getElementById('fullAddress')
     el?.focus()
     el?.scrollIntoView({ block: 'center' })
   }
@@ -376,63 +399,129 @@ export function CheckoutForm({
             <input id="lastName" name="lastName" required autoComplete="family-name" maxLength={80} {...describe('lastName', errors)} className={inputClass} />
           </Field>
           <div className="sm:col-span-2">
-            <Field id="addressLine1" label="Street address" error={errors.addressLine1}>
-              <input
-                id="addressLine1"
-                name="addressLine1"
-                required
-                autoComplete="address-line1"
-                maxLength={200}
-                {...describe('addressLine1', errors)}
-                className={inputClass}
-              />
-            </Field>
+            <div role="group" aria-label="How to enter your address" className="inline-flex rounded-lg bg-surface-sunken p-0.5 text-[13px] font-medium">
+              {([
+                ['fields', 'Separate fields'],
+                ['single', 'One line'],
+              ] as const).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={addressMode === mode}
+                  onClick={() => switchAddressMode(mode)}
+                  className={`min-h-9 rounded-md px-3 transition-colors ${
+                    addressMode === mode ? 'bg-surface text-foreground shadow-sm' : 'text-foreground-muted hover:text-foreground'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="sm:col-span-2">
-            <Field id="addressLine2" label="Apartment, suite (optional)">
-              <input id="addressLine2" name="addressLine2" autoComplete="address-line2" className={inputClass} />
-            </Field>
-          </div>
-          <Field id="city" label="City" error={errors.city}>
-            <input id="city" name="city" required autoComplete="address-level2" maxLength={120} {...describe('city', errors)} className={inputClass} />
-          </Field>
-          <div className="grid grid-cols-2 gap-4">
-            <Field id="stateCode" label="State" error={errors.stateCode}>
-              {/* The site's own dropdown, not the phone's system menu. The server action still validates it. */}
-              <Select
-                id="stateCode"
-                name="stateCode"
-                defaultValue={defaultStateCode ?? ''}
-                placeholder="Choose…"
-                options={JURISDICTIONS.map((j) => ({ value: j.code, label: j.name }))}
-                invalid={Boolean(errors.stateCode)}
-                describedBy="stateCode-error"
-                // A custom control fires no native change event, so it clears its own message.
-                onChange={() => {
-                  setEdited((prev) => new Set(prev).add('stateCode'))
-                  setClientErrors((prev) => {
-                    if (!('stateCode' in prev)) return prev
-                    const next = { ...prev }
-                    delete next.stateCode
-                    return next
-                  })
-                }}
-                className="mt-0"
-              />
-            </Field>
-            <Field id="postalCode" label="ZIP" error={errors.postalCode}>
-              <input
-                id="postalCode"
-                name="postalCode"
-                required
-                inputMode="numeric"
-                autoComplete="postal-code"
-                maxLength={10}
-                {...describe('postalCode', errors)}
-                className={inputClass}
-              />
-            </Field>
-          </div>
+          {addressMode === 'single' ? (
+            <div className="sm:col-span-2">
+              <Field
+                id="fullAddress"
+                label="Full delivery address"
+                error={
+                  (attempted || fullTouched) && !parsedAddress.ok
+                    ? parsedAddress.error
+                    : parsedAddress.ok
+                      ? errors.addressLine1 ?? errors.city ?? errors.stateCode ?? errors.postalCode
+                      : undefined
+                }
+              >
+                <input
+                  id="fullAddress"
+                  value={fullAddress}
+                  onChange={(e) => setFullAddress(e.target.value)}
+                  onBlur={() => setFullTouched(true)}
+                  autoComplete="street-address"
+                  placeholder="123 Main St, Apt 4, Portland, OR 97205"
+                  maxLength={400}
+                  aria-describedby="fullAddress-help"
+                  className={inputClass}
+                />
+              </Field>
+              {parsedAddress.ok ? (
+                <input type="hidden" name="addressLine1" value={parsedAddress.address.addressLine1} />
+              ) : (
+                <input type="hidden" name="addressLine1" value="" />
+              )}
+              <input type="hidden" name="addressLine2" value={parsedAddress.ok ? parsedAddress.address.addressLine2 : ''} />
+              <input type="hidden" name="city" value={parsedAddress.ok ? parsedAddress.address.city : ''} />
+              <input type="hidden" name="stateCode" value={parsedAddress.ok ? parsedAddress.address.stateCode : ''} />
+              <input type="hidden" name="postalCode" value={parsedAddress.ok ? parsedAddress.address.postalCode : ''} />
+              <p id="fullAddress-help" className="mt-2 text-xs text-foreground-muted">
+                {parsedAddress.ok
+                  ? `We will read this as: ${parsedAddress.address.addressLine1}${parsedAddress.address.addressLine2 ? `, ${parsedAddress.address.addressLine2}` : ''} · ${parsedAddress.address.city}, ${parsedAddress.address.stateCode} ${parsedAddress.address.postalCode}`
+                  : 'Street, apartment if any, city, state and ZIP, separated by commas.'}
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="sm:col-span-2">
+                <Field id="addressLine1" label="Street address" error={errors.addressLine1}>
+                  <input
+                    id="addressLine1"
+                    name="addressLine1"
+                    required
+                    autoComplete="address-line1"
+                    maxLength={200}
+                    defaultValue={carried.addressLine1 ?? ''}
+                    {...describe('addressLine1', errors)}
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
+              <div className="sm:col-span-2">
+                <Field id="addressLine2" label="Apartment, suite (optional)">
+                  <input id="addressLine2" name="addressLine2" autoComplete="address-line2" defaultValue={carried.addressLine2 ?? ''} className={inputClass} />
+                </Field>
+              </div>
+              <Field id="city" label="City" error={errors.city}>
+                <input id="city" name="city" required autoComplete="address-level2" maxLength={120} defaultValue={carried.city ?? ''} {...describe('city', errors)} className={inputClass} />
+              </Field>
+              <div className="grid grid-cols-2 gap-4">
+                <Field id="stateCode" label="State" error={errors.stateCode}>
+                  {/* The site's own dropdown, not the phone's system menu. The server action still validates it. */}
+                  <Select
+                    id="stateCode"
+                    name="stateCode"
+                    defaultValue={carried.stateCode ?? defaultStateCode ?? ''}
+                    placeholder="Choose…"
+                    options={JURISDICTIONS.map((j) => ({ value: j.code, label: j.name }))}
+                    invalid={Boolean(errors.stateCode)}
+                    describedBy="stateCode-error"
+                    // A custom control fires no native change event, so it clears its own message.
+                    onChange={() => {
+                      setEdited((prev) => new Set(prev).add('stateCode'))
+                      setClientErrors((prev) => {
+                        if (!('stateCode' in prev)) return prev
+                        const next = { ...prev }
+                        delete next.stateCode
+                        return next
+                      })
+                    }}
+                    className="mt-0"
+                  />
+                </Field>
+                <Field id="postalCode" label="ZIP" error={errors.postalCode}>
+                  <input
+                    id="postalCode"
+                    name="postalCode"
+                    required
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    maxLength={10}
+                    defaultValue={carried.postalCode ?? ''}
+                    {...describe('postalCode', errors)}
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
+            </>
+          )}
         </div>
         <p className="mt-3 text-xs text-foreground-muted">
           We re-check what we can legally ship against this address, not the state you
@@ -608,33 +697,6 @@ export function CheckoutForm({
           </p>
         </div>
       </details>
-
-      {requiresIntendedUse && (
-        <fieldset className="rounded-lg border border-border bg-surface-sunken p-4">
-          <legend className="sr-only">Intended use</legend>
-          {/*
-            The only attestation left, and the only one that was ever specific to what
-            is in the cart. Age is established by the gate before the site is browsable,
-            so re-asking it here recorded nothing the journey did not already have.
-          */}
-          <label className="flex cursor-pointer gap-3 text-sm text-foreground">
-            <input
-              id="intendedUseConfirmed"
-              type="checkbox"
-              name="intendedUseConfirmed"
-              required
-              {...describe('intendedUseConfirmed', errors)}
-              className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
-            />
-            <span>{INTENDED_USE_ATTESTATION}</span>
-          </label>
-          {errors.intendedUseConfirmed && (
-            <p id="intendedUseConfirmed-error" role="alert" className="mt-2 text-sm text-danger-fg">
-              {errors.intendedUseConfirmed}
-            </p>
-          )}
-        </fieldset>
-      )}
 
       {/*
         EVERY LINE OF THE SUM, right above the button that commits to it: the goods,

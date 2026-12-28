@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { getChatUiOpen } from '@/lib/chat/chat-ui'
+import { getChatUiOpen, openChat } from '@/lib/chat/chat-ui'
 import { CHAT_URL, showReplyNotification, storedNotificationsOn } from '@/lib/chat/reply-notify'
 import { forgetThread, getUnread, hasThread, setUnread } from '@/lib/chat/unread-store'
 import { registerChatSync, setChatLiveTopic } from '@/lib/chat/live-sync'
@@ -35,6 +35,19 @@ export function UnreadWatcher() {
         setChatLiveTopic(data.live)
         const before = getUnread()
         setUnread(data.unread)
+        // Arriving with a reply waiting: open it, once per visit, so it is read at once.
+        // Not while they are paying, or already in their profile.
+        const path = window.location.pathname
+        if (data.unread > 0 && !path.startsWith('/checkout') && !path.startsWith('/account')) {
+          try {
+            if (sessionStorage.getItem('chat-auto-opened') !== '1') {
+              sessionStorage.setItem('chat-auto-opened', '1')
+              openChat()
+            }
+          } catch {
+            // No session storage: the badge still shows.
+          }
+        }
         if (data.unread > before && storedNotificationsOn()) {
           const n = data.unread
           void showReplyNotification(n === 1 ? 'You have a new message from our team.' : `You have ${n} new messages from our team.`)

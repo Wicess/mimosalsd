@@ -29,7 +29,6 @@ async function CheckoutBody() {
   // Checkout opened with something in the cart: a step in the Carts funnel.
   await trackCart('CHECKOUT_STARTED', { cart: await readCart(), stateCode: stateCode ?? null })
 
-  const requiresIntendedUse = cart.lines.some((l) => l.product.notForHumanConsumption)
   // What this browser has earned: the 10% for subscribing, the 5% for the app.
   const welcome = await checkoutWelcome()
 
@@ -53,7 +52,6 @@ async function CheckoutBody() {
       <div>
         <CheckoutForm
           {...(stateCode ? { defaultStateCode: stateCode } : {})}
-          requiresIntendedUse={requiresIntendedUse}
           subtotalCents={cart.subtotalCents}
           eligibleSubtotalCents={eligibleSubtotalCents(
             cart.lines.map((l) => ({ lineTotalCents: l.lineTotalCents, fulfillmentChannel: l.product.fulfillmentChannel })),

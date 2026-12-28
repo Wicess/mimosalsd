@@ -6,7 +6,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-/** The profile's default page: the chat, full screen, with the other profile pages at the top. */
-export default function AccountChatPage() {
-  return <AccountChat />
+/**
+ * The profile's default page: the chat, full screen, with the other profile pages at the top.
+ * `?placed=1` is where checkout sends a customer: straight to the invoice for the order they just placed.
+ */
+export default async function AccountChatPage({ searchParams }: { searchParams: Promise<{ placed?: string }> }) {
+  const { placed } = await searchParams
+  return <AccountChat justPlaced={placed === '1'} />
 }

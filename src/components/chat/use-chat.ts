@@ -355,6 +355,7 @@ export function useChat({ open }: { open: boolean }) {
     send,
     sendFile,
     reportTyping,
+    refresh: poll,
     publicId,
     hasEmail,
     notificationsOn,

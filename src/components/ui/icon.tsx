@@ -217,6 +217,10 @@ export const ArrowLeftIcon = (p: IconProps) => (
   <Svg {...p}><path d="M19 12H5M11 18l-6-6 6-6" /></Svg>
 )
 
+export const ExpandIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></Svg>
+)
+
 export const SearchIcon = (p: IconProps) => (
   <Svg {...p}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.4-4.4" /></Svg>
 )

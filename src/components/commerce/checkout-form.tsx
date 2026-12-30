@@ -506,7 +506,7 @@ export function CheckoutForm({
                         return next
                       })
                     }}
-                    className="mt-0"
+                    className="mt-1"
                   />
                 </Field>
                 <Field id="postalCode" label="ZIP" error={errors.postalCode}>

@@ -46,7 +46,7 @@ export function ShopControls({
       method="GET"
       className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-center gap-2 rounded-2xl border border-border bg-surface-sunken p-2"
     >
-      <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5">
+      <label className="flex min-h-11 min-w-0 basis-full items-center gap-2 rounded-xl md:flex-1 md:basis-0 border border-border-strong bg-surface px-3.5">
         <span className="sr-only">Search products</span>
         <input
           type="search"
@@ -58,7 +58,7 @@ export function ShopControls({
         />
       </label>
 
-      <div className="flex shrink-0 items-center gap-2 pl-2 text-sm">
+      <div className="flex basis-full items-center gap-2 pl-2 text-sm md:shrink-0 md:basis-auto">
         <span id="shop-sort-label" className="text-foreground-muted">Sort</span>
         <Select
           name="sort"
@@ -70,7 +70,7 @@ export function ShopControls({
             value: key,
             label: SORT_LABELS[key],
           }))}
-          className="w-44 md:w-48"
+          className="min-w-0 flex-1 md:w-48 md:flex-none"
         />
       </div>
 
@@ -89,7 +89,7 @@ export function ShopControls({
 
       <button
         type="submit"
-        className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-xl bg-primary px-5 text-sm font-medium text-on-primary transition-[background-color,scale] duration-150 ease-[var(--ease-standard)] hover:bg-primary-hover active:scale-[0.97] motion-reduce:transition-none"
+        className="inline-flex min-h-11 basis-full cursor-pointer items-center justify-center rounded-xl bg-primary px-5 md:shrink-0 md:basis-auto text-sm font-medium text-on-primary transition-[background-color,scale] duration-150 ease-[var(--ease-standard)] hover:bg-primary-hover active:scale-[0.97] motion-reduce:transition-none"
       >
         Apply
       </button>

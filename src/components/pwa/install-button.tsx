@@ -37,7 +37,7 @@ export function InstallButton() {
       <InstallArrowIcon className="relative size-6" />
       <span
         aria-hidden
-        className="tabular absolute -top-0.5 -right-1 rounded-full bg-accent px-1 text-[9px] leading-4 font-bold text-on-accent shadow-sm"
+        className="tabular absolute -top-0.5 -right-1 rounded-full bg-accent px-1 text-[10px] leading-4 font-bold text-on-accent shadow-sm"
       >
         -{APP_DISCOUNT_PERCENT}%
       </span>

@@ -228,8 +228,8 @@ export function Select({
           'flex w-full items-center justify-between gap-2 rounded-xl border bg-surface text-left transition-colors duration-150 ease-[var(--ease-standard)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 motion-reduce:transition-none',
           // Phones get the compact control; from md it grows to the desktop size.
           size === 'sm'
-            ? 'min-h-9 px-3 py-1.5 text-sm md:min-h-10'
-            : 'min-h-10 px-3 py-1.5 text-sm md:min-h-11 md:gap-3 md:px-3.5 md:py-2 md:text-base',
+            ? 'min-h-11 px-3 py-1.5 text-sm md:min-h-10'
+            : 'min-h-11 px-3 py-1.5 text-sm md:gap-3 md:px-3.5 md:py-2 md:text-base',
           invalid
             ? 'border-danger-fg'
             : open
@@ -281,7 +281,7 @@ export function Select({
                 onClick={() => choose(i)}
                 onPointerMove={() => setActive(i)}
                 className={cn(
-                  'flex min-h-9 cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 text-sm whitespace-nowrap text-foreground md:min-h-11 md:px-3',
+                  'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 text-sm whitespace-nowrap text-foreground md:min-h-11 md:px-3',
                   size === 'md' && 'md:text-base',
                   i === active && 'bg-surface-sunken',
                   isSelected && 'font-medium',

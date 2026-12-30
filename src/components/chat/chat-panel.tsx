@@ -548,7 +548,8 @@ export function ChatPanel({
           </button>
         </div>
 
-        <p className="mt-2 flex items-center justify-center gap-1.5 text-[10px] text-foreground-subtle">
+        {/* Hidden on a short (landscape) phone, where it would squeeze the messages out of the panel. */}
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-foreground-subtle [@media(max-height:480px)]:hidden">
           <ShieldIcon className="size-3" />
           Private — only our team sees this conversation and anything you send.
         </p>

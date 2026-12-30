@@ -479,10 +479,13 @@ export function CheckoutForm({
                   <input id="addressLine2" name="addressLine2" autoComplete="address-line2" defaultValue={carried.addressLine2 ?? ''} className={inputClass} />
                 </Field>
               </div>
-              <Field id="city" label="City" error={errors.city}>
-                <input id="city" name="city" required autoComplete="address-level2" maxLength={120} defaultValue={carried.city ?? ''} {...describe('city', errors)} className={inputClass} />
-              </Field>
-              <div className="grid grid-cols-2 gap-4">
+              {/* City on its own row, then State and ZIP side by side: three squeezed into one row left the State box showing "C…" on a phone. */}
+              <div className="sm:col-span-2">
+                <Field id="city" label="City" error={errors.city}>
+                  <input id="city" name="city" required autoComplete="address-level2" maxLength={120} defaultValue={carried.city ?? ''} {...describe('city', errors)} className={inputClass} />
+                </Field>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:col-span-2">
                 <Field id="stateCode" label="State" error={errors.stateCode}>
                   {/* The site's own dropdown, not the phone's system menu. The server action still validates it. */}
                   <Select

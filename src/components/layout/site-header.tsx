@@ -94,7 +94,8 @@ export function SiteHeader() {
             height={329}
             loading="eager"
             sizes="112px"
-            className="h-8 w-auto sm:h-9"
+            // 7 below 360px: at 320 the logo (115px) plus four 44px buttons ran 15px past the screen, on every page.
+            className="h-7 w-auto min-[360px]:h-8 sm:h-9"
           />
         </a>
 

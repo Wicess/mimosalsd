@@ -129,7 +129,7 @@ export function SiteFooter() {
                         target — the underline belongs to the word, the 44px
                         belongs to the thumb.
                       */
-                      className="inline-flex min-h-11 items-center text-sm text-foreground-muted transition-colors duration-200 hover:text-foreground max-md:min-h-9 max-md:text-[13px]"
+                      className="inline-flex min-h-11 items-center text-sm text-foreground-muted transition-colors duration-200 hover:text-foreground max-md:text-[13px]"
                     >
                       <span className="link-sweep">{label}</span>
                     </a>
